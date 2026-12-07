@@ -1,0 +1,12 @@
+{
+  "name": "gym-logbook",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Phone-first gym log that runs as a Claude artifact: fixed weekly split, demo video per exercise, plain-text logging summarised by Claude, progression computed in code.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test.mjs",
+    "demo": "node tools/build-demo.cjs && node tools/serve.mjs"
+  }
+}

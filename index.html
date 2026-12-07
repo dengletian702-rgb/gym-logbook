@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>训练台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain gym logbook, read with one thumb between sets
+   IDEA: three things a day: check in, follow the list (each move with its own clip), say what you did
+   COLOUR+TYPE: warm stone ground, white cards, one hot orange for "done"; Barlow Condensed figures over PingFang
+   LAYOUT: one 600px column, three tabs pinned at the bottom within thumb reach */
+:root{color-scheme:light dark;--bg:light-dark(#eeece7,#121110);--card:light-dark(#fbfaf7,#1c1b19);--line:light-dark(#e0ddd5,#2e2c28);--field:light-dark(#e8e5df,#27251f);--ink:light-dark(#1b1a17,#f2efe9);--mute:light-dark(#757066,#9c968c);--hot:#e0501a;--hot2:light-dark(#fbe4d9,#3a2116);--bad:light-dark(#b3261e,#c8443a);--num:"Barlow Condensed","DIN Condensed",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 104px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--hot) 60%,transparent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 4px 12px}
+.top b{font-size:17px}#sync{font-size:13px;color:var(--mute)}
+h2{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:4px 0 0;text-wrap:balance}
+h3{margin:0;font-size:21px;line-height:1.25}
+h4{margin:18px 0 6px;font-size:15px;color:var(--mute);font-weight:600}
+.eyebrow{font-size:14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-top:14px}
+.hot{background:var(--hot);color:#fff;border-radius:14px;padding:0 20px;min-height:52px;font-weight:700;font-size:17px}
+.big{width:100%;min-height:56px;border-radius:18px;font-size:18px;font-weight:600;margin-top:14px;background:var(--field)}
+.big.hot{background:var(--hot);color:#fff}
+.lnk{color:var(--mute);min-height:44px;padding:0 4px}
+.ghost{border:1px solid var(--line);border-radius:14px;padding:0 16px;min-height:52px;font-size:16px;flex:none;background:var(--card)}
+.empty{color:var(--mute);padding:24px 4px}
+.tip{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);margin:10px 0 0}
+.meta{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.banner{background:var(--hot2);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.banner button{color:var(--hot);font-weight:700;min-height:40px;flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px}.acts button{min-height:44px;font-size:16px;color:var(--mute)}
+
+/* check-in */
+.ci{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;margin-top:14px}
+.ci.due{border:2px solid var(--hot)}
+.ci.on{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--hot);border-color:var(--hot);color:#fff}
+.ci-mark{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ci-mark svg,.ci-btn svg{width:30px;height:30px;stroke:var(--hot);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ci-btn svg{width:26px;height:26px;stroke:#fff}
+.ci-k{font-size:15px;color:var(--mute);font-weight:600}.ci.on .ci-k{color:#fff;opacity:.9}
+.ci-v{font-size:22px;font-weight:800;margin-top:2px}.ci-v.huge{font-size:clamp(34px,10vw,44px);line-height:1.1}
+.ci-x{color:#fff;opacity:.9;font-size:15px}
+.ci-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:66px;font-size:22px;font-weight:800;border-radius:20px}
+.ci-roll{margin:10px 0 0;font-size:15px;background:var(--hot2);border-radius:12px;padding:8px 12px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.wd{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mute);line-height:1.2}
+.wd i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font:700 18px/1 var(--num);font-style:normal;color:var(--mute);background:var(--card)}
+.wd.done i{background:var(--hot);border-color:var(--hot);color:#fff}
+.wd.today i{border:2.5px solid var(--hot);color:var(--hot)}
+.wd.missed i{border-style:dashed}
+.wd.rest i{border-color:transparent;background:transparent;font:500 13px/1 -apple-system,"PingFang SC",sans-serif}
+.wd small{font-size:11px;min-height:13px}
+.wkc{font-size:15px;color:var(--mute);margin:10px 0 0}.wkc b{color:var(--ink);font:700 20px/1 var(--num)}
+.wd.now span{color:var(--hot);font-weight:700}.wd.now.rest i{border:2px solid var(--hot);color:var(--hot);background:var(--card)}
+.nextc{width:100%;text-align:left;font:inherit;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:10px;padding:14px 16px;border-radius:18px;border:2px solid var(--hot);background:var(--card);color:inherit;text-decoration:none}
+.nextc .k{font-size:14px;color:var(--hot);font-weight:700}.nextc b{font-size:19px}.nextc .go{margin-left:auto;font-size:14px;color:var(--mute)}
+.kick{font-size:14px;font-weight:700;color:var(--hot);margin-bottom:2px}
+.todayex{margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.todayex>summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.todayex[open]>summary{color:var(--mute)}
+.goal{display:block;width:100%;text-align:left;margin-top:14px;background:var(--hot2);border-radius:18px;padding:12px 14px}
+.goal .k{font-size:13px;color:var(--mute)}.goal b{display:block;font-size:17px;margin-top:1px}.goal span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+
+/* exercises */
+.sec{margin-top:30px}
+.warm{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.ex{margin-top:26px;padding-top:4px}
+.exh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.no{font:600 26px/1 var(--num);color:var(--mute)}
+.exh h3{font-size:24px;font-weight:800}
+.tgt{font:700 24px/1 var(--num);color:var(--hot);white-space:nowrap;margin-left:auto}
+.aim{margin:6px 0 0;font-size:15px;color:var(--mute)}.aim b{color:var(--ink);font-weight:600}
+.got{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--field);color:var(--mute);font-size:15px}
+.got .k{white-space:nowrap}.got b{font:700 28px/1 var(--num);color:var(--ink);margin-right:2px}
+.got.on{background:var(--hot2)}.got.on b{color:var(--hot)}
+.got small{flex-basis:100%;font-size:14px;color:var(--mute)}
+.exw{list-style:none;margin:0;padding:0}
+.exw li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}
+.exw .v{font:500 19px/1.3 var(--num);white-space:nowrap;text-align:right}.exw .full .v{color:var(--hot);font-weight:700}.exw .zero{color:var(--mute)}
+.exw small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.vid{margin-top:10px;border-radius:18px;overflow:hidden;background:#111;aspect-ratio:16/9}
+.vid.r32{aspect-ratio:3/2;background:#fff}
+.vid video{width:100%;height:100%;object-fit:contain;display:block}
+.vid.none{display:grid;place-items:center;color:var(--mute);background:var(--field);font-size:14px}
+.how{margin-top:4px;font-size:15px}.how summary{min-height:40px;display:flex;align-items:center;color:var(--mute);cursor:pointer}
+.how ol{margin:2px 0 6px;padding-left:1.3em}.how li{margin:4px 0}
+
+/* description + summary */
+.desc{margin-top:36px;background:var(--card);border:2px solid var(--ink);border-radius:24px;padding:18px}
+.desc textarea{width:100%;min-height:160px;margin-top:10px;border:1px solid var(--line);background:var(--field);border-radius:14px;padding:12px;font-size:16px;line-height:1.55;resize:vertical}
+.dbtn{display:flex;gap:10px;margin-top:10px}.dbtn .hot{flex:1}
+#partial{color:var(--mute);font-size:14px;margin:6px 0 0}
+.msg{margin:10px 0 0;color:var(--bad);font-size:15px}
+.sum-t{font-size:17px;margin:8px 0 0}
+.bars{display:grid;gap:10px;margin-top:8px}
+.bar{display:grid;grid-template-columns:3em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--field);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--hot);border-radius:6px}
+.bar span:last-child{text-align:right;font:500 18px/1 var(--num);white-space:nowrap}
+.vs,.nx{list-style:none;margin:0;padding:0}
+.vs li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 8px;padding:9px 0;border-top:1px solid var(--line)}
+.vs .mk{font-weight:800;color:var(--hot);font-size:17px}
+.vs .missed .mk,.vs .missed b{color:var(--mute)}
+.vs .pt{font:500 18px/1 var(--num);color:var(--mute);margin-left:6px}
+.vs small,.nx span{display:block;color:var(--mute);font-size:14px}
+.nx li{padding:8px 0;border-top:1px solid var(--line)}
+
+/* week + plan */
+.seg{display:flex;gap:8px;margin:14px 0 4px}
+.seg button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line)}
+.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big-n{font:700 clamp(44px,13vw,60px)/1 var(--num)}.big-n small{font-size:24px;color:var(--mute);font-weight:500}
+.prog{height:10px;border-radius:5px;background:var(--field);overflow:hidden;margin-top:10px}.prog b{display:block;height:100%;background:var(--hot)}
+.days{list-style:none;margin:0;padding:0}
+.days li{padding:12px 0;border-top:1px solid var(--line)}
+.days .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.days button{color:var(--hot);font-weight:600;min-height:36px}
+.w8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.w8 div{padding:8px;border-radius:12px;background:var(--field);font-size:13px;color:var(--mute)}
+.w8 b{display:block;font:700 18px/1 var(--num);color:var(--ink)}
+.w8 .now{background:var(--hot);color:#fff}.w8 .now b{color:#fff}
+.w8 .past{opacity:.6}
+.plist{list-style:none;margin:8px 0 0;padding:0}
+.plist li{padding:10px 0;border-top:1px solid var(--line)}
+.plist .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pt{font:500 19px/1.3 var(--num);color:var(--mute);white-space:nowrap}
+.pv{color:var(--hot);font-weight:600;font-size:14px;min-height:36px}
+.planh{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.wt{display:flex;align-items:center;gap:10px;margin-top:10px}.wt input{width:110px;min-height:46px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:8px 12px;font-size:16px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{display:grid;place-items:center;min-height:62px;padding:6px 4px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.chip.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.pick label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-top:12px}
+.pick input{min-height:46px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:8px 12px;font-size:16px}
+.log{list-style:none;padding:0;margin:8px 0 0;font-size:15px}.log li{padding:6px 0}.log span{color:var(--mute);margin-right:6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:1;max-width:190px;min-height:48px;border-radius:14px;font-size:17px;font-weight:600;color:var(--mute)}
+.tabs .on{background:var(--ink);color:var(--bg)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 6px 4px 16px;font-size:15px;z-index:6;max-width:calc(100% - 28px);white-space:nowrap}
+#toast[hidden]{display:none}#toast button{min-height:40px;padding:0 12px;color:var(--hot);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><b>训练台</b><span id="sync" role="status">连接中…</span></div>
+  <div id="view"><p class="empty">正在读取训练记录…</p></div>
+</main>
+<nav class="tabs" aria-label="视图"><button data-v="today">今天</button><button data-v="week">本周</button><button data-v="plan">计划</button></nav>
+<div id="toast" role="status" hidden><span></span><button type="button">撤销</button></div>
+<script type="module">
+import * as L from './lib.js';
+{
+const $ = s => document.querySelector(s);
+const view = $('#view');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => (Number.isFinite(+v) && v !== null && v !== '' ? +v : null);
+const CHECK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 21l8 8 15-17"/></svg>';
+const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const S = { db: null, sample: null, dict: null, listening: false, plan: null, sessions: [], profile: null, cur: null, inited: false, view: 'today', weekSel: 'this', more: false, pickDay: null, pickDate: L.localDate(), ready: { plan: false, sessions: false }, problem: '', sig: '', busy: false, msg: '', draft: '', pv: new Set() };
+const pending = new Map();
+const howOpen = new Set();
+
+const fmtDate = s => { const d = L.parseDate(s); return `${d.getMonth() + 1}月${d.getDate()}日 ${WD[d.getDay()]}`; };
+const fmtClock = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const pad2 = n => String(n).padStart(2, '0');
+const relDay = d => { const k = L.daysBetween(L.localDate(), d), w = WD[L.parseDate(d).getDay()]; return k === 1 ? `明天 ${w}` : k === 2 ? `后天 ${w}` : fmtDate(d); };
+const bodyKg = () => num(S.profile?.weightKg) || L.DEFAULT_KG;
+const dayById = id => S.plan?.days?.find(d => d.id === id) || null;
+const sess = id => S.sessions.find(x => x.id === id) || null;
+const curSess = () => sess(S.cur);
+const setStatus = t => { $('#sync').textContent = t; };
+const weekLabel = n => (n === 0 ? `预备周 · 第 1 周 ${fmtDate(S.plan.startDate).replace(/ .*/, '')}开始` : n > 8 ? '8 周已经练完' : `第 ${n} 周 · ${L.weekInfo(S.plan, n)?.title || ''}`);
+const draftKey = () => 'gym-draft-' + L.localDate();
+// The Monday the example plan starts on: today if today is Monday, otherwise the next Monday.
+const firstMonday = () => { const t = L.localDate(); for (let k = 0; k < 7; k++) { const d = L.shiftDate(t, k); if (L.parseDate(d).getDay() === 1) return d; } return t; };
+try { S.draft = localStorage.getItem(draftKey()) || ''; } catch {}
+
+// ---------- saving: one write at a time per document, coalesced ----------
+function saveDoc(key, obj) {
+  const p = pending.get(key) || { ver: 0, writing: false, timer: 0 };
+  p.obj = obj; p.ver++; obj.updatedAt = Date.now(); pending.set(key, p);
+  clearTimeout(p.timer); p.timer = setTimeout(() => flush(key), 600); setStatus('保存中…');
+}
+async function flush(key) {
+  const p = pending.get(key);
+  if (!p || p.writing) return;
+  const v = p.ver; p.writing = true;
+  try {
+    const body = JSON.parse(JSON.stringify(p.obj)); delete body.id;
+    await S.db.doc(key).set(body);
+  } catch (e) {
+    p.writing = false;
+    setStatus(e && e.code === 'quota_exceeded' ? '存储满了' : '没存上，4 秒后重试');
+    p.timer = setTimeout(() => flush(key), 4000); return;
+  }
+  p.writing = false;
+  if (p.ver !== v) { clearTimeout(p.timer); p.timer = setTimeout(() => flush(key), 300); return; }
+  pending.delete(key);
+  if (!pending.size) setStatus('已保存');
+}
+async function removeSess(id) {
+  const key = 'workouts/' + id, p = pending.get(key);
+  if (p) { clearTimeout(p.timer); pending.delete(key); }
+  try { await S.db.doc(key).delete(); setStatus('已保存'); } catch { setStatus('没删掉，刷新再试'); }
+}
+let undoT = 0, undoFn = null;
+function undo(msg, fn) {
+  const t = $('#toast'); t.querySelector('span').textContent = msg; t.hidden = false; undoFn = fn;
+  clearTimeout(undoT); undoT = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+}
+$('#toast button').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = null; $('#toast').hidden = true; });
+
+// ---------- videos: load and play only while on screen ----------
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+  const v = en.target;
+  if (en.isIntersecting) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { threshold: 0.35 }) : null;
+function wireVideos() {
+  if (io) io.disconnect();
+  view.querySelectorAll('video[data-src]').forEach(v => (io ? io.observe(v) : (v.src = v.dataset.src)));
+}
+function vVideo(e) {
+  const src = e.video?.src || '';
+  const cls = (e.video?.file || '').includes('photos') ? 'vid r32' : 'vid';
+  if (!src) return `<div class="vid none">示范视频还没放上来</div>`;
+  return `<div class="${cls}"><video data-src="${esc(src)}" muted loop playsinline preload="none" disableremoteplayback aria-label="${esc(e.name)} 示范"></video></div>`;
+}
+
+// ---------- views ----------
+function vWeekRow(cal, today) {
+  const n = cal.filter(c => c.kind === 'done').length;
+  return `<div class="wk" aria-label="这一周的打卡">${cal.map(c => {
+    const d = L.parseDate(c.date), lab = c.date === today ? '今天' : WD[d.getDay()].slice(1);
+    const mark = c.kind === 'done' ? '✓' : c.kind === 'rest' ? '休' : esc(c.ids[0] || '');
+    const small = c.kind === 'rest' ? '' : c.kind === 'missed' ? '没练' : esc(c.ids.map(id => dayById(id)?.short || id).join('+'));
+    return `<div class="wd ${c.kind}${c.date === today ? ' now' : ''}"><span>${lab}</span><i>${mark}</i><small>${small}</small></div>`;
+  }).join('')}</div><p class="wkc">本周已打卡 <b>${n}</b> / ${S.plan.profile?.perWeek || 4} 次</p>`;
+}
+function vCheckin(today, tp) {
+  const cal = L.weekCalendar(S.plan, S.sessions, today), nx = dayById(tp.next);
+  const nextLine = nx ? `<button class="nextc" data-act="tonext"><span class="k">下一节</span><b>${esc(relDay(tp.nextDate))} · ${esc(nx.id)} ${esc(nx.name)}</b><span class="go">看动作 ↓</span></button>` : '';
+  if (tp.checkedIn) {
+    const mine = S.sessions.filter(x => x.date === today).sort((a, b) => (a.checkedInAt || 0) - (b.checkedInAt || 0)), last = mine[mine.length - 1];
+    return `<section class="ci on"><div class="ci-mark">${CHECK}</div><div><div class="ci-k">今天已打卡${last.checkedInAt ? ' · ' + fmtClock(last.checkedInAt) : ''}</div><div class="ci-v">${esc(mine.map(x => x.dayId + ' ' + x.dayName).join('、'))}</div></div><button class="lnk ci-x" data-act="uncheck" data-id="${esc(last.id)}">撤销</button></section>${nextLine}${vWeekRow(cal, today)}`;
+  }
+  const day = dayById(tp.dayId);
+  if (tp.rest && L.programWeek(S.plan, today) === 0) {
+    return `<section class="ci due"><div class="ci-k">8 周计划 ${esc(fmtDate(S.plan.startDate))}开始</div><div class="ci-v">第一节：${esc(day.id)} ${esc(day.name)}</div>
+      <button class="big hot ci-btn" data-act="checkin" data-d="${esc(day.id)}">${CHECK}今天就练，打卡 ${esc(day.id)}</button>
+      <p class="foot">今天练了也会记下来，当作起点。从 ${esc(fmtDate(S.plan.startDate))}开始按周一 A、周二 B、周四 C、周五 D 练。</p></section>${vWeekRow(cal, today)}`;
+  }
+  if (tp.rest) {
+    const early = tp.doneEarly ? S.sessions.find(x => x.dayId === tp.doneEarly && x.date < today && x.date >= L.localDate(L.mondayOf(L.parseDate(today)))) : null;
+    return `<section class="ci"><div class="ci-k">今天休息${early ? `（${esc(early.dayId)} 已在 ${esc(fmtDate(early.date))}练过）` : ''}</div><div class="ci-v">下一节：${esc(relDay(tp.nextDate))} · ${esc(day.id)} ${esc(day.name)}</div>
+      <button class="big" data-act="checkin" data-d="${esc(day.id)}">今天也练：打卡 ${esc(day.id)} ${esc(day.name)}</button></section>${vWeekRow(cal, today)}`;
+  }
+  return `<section class="ci due"><div class="ci-k">今天练</div><div class="ci-v huge">${esc(day.id)} · ${esc(day.name)}</div>
+    <button class="big hot ci-btn" data-act="checkin" data-d="${esc(day.id)}">${CHECK}打卡</button>
+    <p class="foot">练完点打卡，页面会换到下一节。今天不练就不用点，过了今天自动换成明天那节。</p></section>${vWeekRow(cal, today)}`;
+}
+function vGoal(n) {
+  const w = L.weekInfo(S.plan, n);
+  if (n === 0) return `<button class="goal" data-act="tab" data-v="week"><span class="k">8 周计划</span><b>第 1 周 ${esc(fmtDate(S.plan.startDate))}开始：定基准</b><span>这之前可以先练着熟悉动作，记录也算数。</span></button>`;
+  if (!w) return '';
+  return `<button class="goal" data-act="tab" data-v="week"><span class="k">本周目标 · 第 ${n} 周</span><b>${esc(w.title)}</b><span>${esc(w.goal)}</span></button>`;
+}
+function vExList(day, n, s, o = {}) {
+  const wk = Math.max(1, Math.min(8, n || 1)), ld = L.dayLoad(day, wk), before = o.before || (s ? s.date : L.localDate());
+  return `<div class="sec"${o.id ? ` id="${o.id}"` : ''}>${o.kicker ? `<div class="kick">${esc(o.kicker)}</div>` : ''}<h3>${esc(day.id)} · ${esc(day.name)}：${day.ex.length} 个动作</h3>
+      <p class="meta">约 ${ld.min} 分钟 · 约 ${L.kcal(ld.metMin, bodyKg())} 千卡 · 每组离力竭留 1–2 个 · 组间休息 1.5–2 分钟</p>
+      ${day.warmup?.text ? `<p class="warm">先热身 ${esc(day.warmup.min)} 分钟：${esc(day.warmup.text)}</p>` : ''}</div>
+    ${day.ex.map((e, i) => {
+      const last = L.lastRecord(S.sessions, e.id, before), nt = L.nextTarget(e, last, wk);
+      const done = s?.summary ? s.summary.items.filter(it => it.planId === e.id).flatMap(it => it.sets) : [], t = L.tally(done), tgt = L.setsFor(e, wk);
+      return `<section class="ex"><div class="exh"><span class="no">${pad2(i + 1)}</span><h3>${esc(e.name)}</h3><span class="tgt">${L.setsFor(e, wk)} 组 × ${e.range[0]}–${e.range[1]}</span></div>
+        <p class="aim">${last ? `上次 ${esc(L.fmtSets(last.sets))}` : '还没有记录'} · <b>这次：${esc(nt.text)}</b></p>
+        ${s ? `<div class="got${done.length ? ' on' : ''}"><span class="k">做了 <b>${t.sets}</b>/ ${tgt} 组</span><span class="k">共 <b>${t.reps}${t.unknown ? '+' : ''}</b>次</span><small>${done.length ? esc(L.fmtSets(done)) : s.summary ? '这次没做' : '写完下面的描述、点“生成总结”后更新'}</small></div>` : ''}
+        ${vVideo(e)}
+        ${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}
+        <details class="how" data-how="${esc(e.id)}"${howOpen.has(e.id) ? ' open' : ''}><summary>怎么做（3 步）</summary><ol>${(e.how || []).map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
+      </section>`;
+    }).join('')}
+    <p class="foot">${esc(S.plan.credits || '')}</p>`;
+}
+function vDesc(s, day) {
+  const text = s ? s.text || '' : S.draft;
+  const stale = s?.summary && (s.summaryOf || '') !== (s.text || '');
+  return `<section class="desc" id="desc"><h3>今天练了什么</h3>
+    <p class="tip">不用一个个勾。用你自己的话写${S.dict ? '，也可以点话筒说' : ''}：做了哪些动作、多重、每组几个、感觉怎样。写完点“生成总结”，会自动分部位、对照计划、算出下次的重量和次数。</p>
+    <textarea id="text" data-f="text" placeholder="例：平推 60kg 10 10 9 8；上斜推 20kg 12 12 11；夹胸 15kg 3组15个；下压 25kg 12 12 11；过头臂屈伸没做。最后跑步机 15 分钟。右肩有点紧。">${esc(text)}</textarea>
+    <p id="partial" hidden></p>
+    <div class="dbtn">${S.dict ? `<button class="ghost" data-act="mic">${S.listening ? '■ 停' : '🎤 说'}</button>` : ''}<button class="hot" data-act="summarize"${S.busy ? ' disabled' : ''}>${S.busy ? '正在总结…' : s?.summary ? '重新生成总结' : '生成总结'}</button></div>
+    ${!s ? `<p class="foot">还没打卡：点“生成总结”会同时给今天打卡（${esc(day.id)} ${esc(day.name)}）。</p>` : ''}
+    ${!S.sample ? '<p class="foot">这里用不了自动总结（要在 claude.ai 登录后打开）。描述会先存着。</p>' : ''}
+    ${S.msg ? `<p class="msg">${esc(S.msg)}</p>` : ''}
+    ${stale ? '<p class="foot">描述改过了，点“重新生成总结”更新下面的结果。</p>' : ''}
+  </section>${s?.summary ? vSummary(s) : ''}`;
+}
+const bar = (k, v, max, label) => `<div class="bar"><span>${esc(k)}</span><i><b style="width:${Math.round((v / max) * 100)}%"></b></i><span>${esc(label)}</span></div>`;
+function vSummary(s) {
+  const a = L.analyzeDay(S.plan, s, S.sessions), sm = s.summary;
+  const parts = L.PARTS.filter(p => p !== '有氧' && a.byPart[p]);
+  const max = Math.max(1, ...parts.map(p => a.byPart[p]));
+  const notes = sm.items.filter(i => i.note);
+  return `<section class="card sum"><div class="eyebrow">总结 · ${esc(fmtDate(s.date))} · ${esc(s.dayName)} · ${L.programWeek(S.plan, s.date) === 0 ? '预备周' : `第 ${L.programWeek(S.plan, s.date)} 周`}</div>
+    <p class="sum-t">${esc(sm.summary || '—')}</p>${sm.feel ? `<p class="tip">感觉：${esc(sm.feel)}</p>` : ''}
+    <h4>按部位分类</h4>
+    ${parts.length || a.cardioMin ? `<div class="bars">${parts.map(p => bar(p, a.byPart[p], max, `${a.byPart[p]} 组`)).join('')}${a.cardioMin ? bar('有氧', 1, 1, `${a.cardioMin} 分钟`) : ''}</div>` : '<p class="tip">没读出组数。</p>'}
+    <h4>对照今天的计划（${a.planned.filter(x => x.status === 'done').length}/${a.planned.length} 个做满）</h4>
+    <ul class="vs">${a.planned.map(x => `<li class="${x.status}"><span class="mk">${x.status === 'done' ? '✓' : x.status === 'partial' ? '½' : '✗'}</span><div><b>${esc(x.name)}</b><span class="pt">${x.sets.length}/${x.target} 组 · ${x.tally.reps}${x.tally.unknown ? '+' : ''} 次</span>${x.sets.length ? `<small>${esc(L.fmtSets(x.sets))} · ${esc(x.change.text)}</small>` : '<small>没做</small>'}</div></li>`).join('')}
+      ${a.extra.map(i => `<li class="extra"><span class="mk">+</span><div><b>${esc(i.name)}</b><span class="pt">${i.sets.length} 组 · ${i.tally.reps}${i.tally.unknown ? '+' : ''} 次 · ${esc(i.part)}</span><small>计划外${i.sets.length ? ' · ' + esc(L.fmtSets(i.sets)) : ''}</small></div></li>`).join('')}</ul>
+    ${notes.length ? `<h4>你提到的</h4><ul class="nx">${notes.map(i => `<li><b>${esc(i.name)}</b><span>${esc(i.note)}</span></li>`).join('')}</ul>` : ''}
+    <h4>下次这样练</h4><ul class="nx">${a.planned.filter(x => x.sets.length).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.next.text)}</span></li>`).join('') || '<li><span>做了的计划动作才有下次目标。</span></li>'}</ul>
+    <p class="foot">分部位、对照计划和下次目标都是按固定规则算的；总结那几句是 Claude 读你的描述写的。</p></section>`;
+}
+function vToday() {
+  if (!S.plan) { const m = firstMonday(); return `<div class="card"><h3>还没有训练计划</h3><p class="tip">可以先用示例计划：一周 4 次的部位分化（胸三头 / 背二头 / 腿 / 肩核心），8 周，第 1 周从 ${esc(fmtDate(m))}开始。也可以让 Claude 按你的情况改一份再写进来。</p><button class="big hot" data-act="useexample">用示例计划</button></div>`; }
+  const today = L.localDate(), tp = L.todayPlan(S.plan, S.sessions, today), n = L.programWeek(S.plan, today);
+  let s = curSess();
+  if (!s) { const mine = S.sessions.filter(x => x.date === today); s = mine[mine.length - 1] || null; }
+  const head = `<div class="eyebrow">${esc(fmtDate(today))} · ${esc(weekLabel(n))}</div>`;
+  if (s && s.date !== today) {
+    const day = dayById(s.dayId);
+    return `${head}<div class="banner"><span>正在看 ${esc(fmtDate(s.date))} 的记录（${esc(s.dayName)}）</span><button data-act="totoday">回到今天</button></div>
+      ${day ? vExList(day, L.programWeek(S.plan, s.date), s) + vDesc(s, day) : ''}`;
+  }
+  const nx = dayById(tp.next), nxN = L.programWeek(S.plan, tp.nextDate);
+  const nextList = nx ? vExList(nx, nxN, null, { before: tp.nextDate, id: 'next', kicker: `下一节 · ${relDay(tp.nextDate)}` }) : '';
+  let body;
+  if (tp.checkedIn) {
+    const day = dayById(s.dayId);
+    body = `${day ? vDesc(s, day) : ''}
+      ${day ? `<details class="todayex"${S.openToday ? ' open' : ''}><summary>今天 ${esc(day.id)} ${esc(day.name)} 的动作和视频</summary>${vExList(day, n, s)}</details>` : ''}
+      ${nextList}`;
+  } else if (!tp.rest) {
+    const day = dayById(tp.dayId);
+    body = `${vGoal(n)}${vExList(day, n, null)}${vDesc(null, day)}`;
+  } else {
+    const day = dayById(tp.dayId);
+    body = `${vGoal(n)}<p class="tip" style="margin-top:22px">${n === 0 ? '今天就练的话，照下面这节来：' : '下一节的动作先看看：'}</p>${vExList(day, L.programWeek(S.plan, tp.nextDate), null, { before: tp.nextDate })}${vDesc(null, day)}`;
+  }
+  const pick = S.pickDay || tp.dayId || tp.next;
+  return `${head}${vCheckin(today, tp)}${body}
+    <div class="acts" style="margin-top:22px"><button data-act="more">${S.more ? '收起' : '换一节 / 补记以前的'}</button></div>
+    ${S.more ? `<div class="card pick"><div class="chips">${S.plan.days.map(d => `<button class="chip${d.id === pick ? ' on' : ''}" data-act="pickday" data-d="${esc(d.id)}">${esc(d.id)} ${esc(d.short)}</button>`).join('')}</div>
+      <label>日期（补记以前的就改这里）<input type="date" id="pickdate" value="${esc(S.pickDate)}" max="${today}"></label>
+      <button class="big hot" data-act="checkin" data-d="${esc(pick)}" data-date="1">${S.pickDate === today ? '打卡这一节' : `补记 ${esc(fmtDate(S.pickDate))}`}</button></div>` : ''}`;
+}
+function vWeek() {
+  if (!S.plan) return vToday();
+  const ref = S.weekSel === 'last' ? L.addDays(new Date(), -7) : new Date();
+  const mon = L.localDate(L.mondayOf(ref)), sun = L.shiftDate(mon, 6), today = L.localDate();
+  const wp = L.weekProgress(S.plan, S.sessions, mon), n = wp.n;
+  const title = wp.week ? `第 ${n} 周 · ${wp.week.title}` : n === 0 ? '预备周' : '8 周已经练完';
+  const wkN = Math.max(1, Math.min(8, n || 1));
+  const planned = {};
+  for (const e of L.allExercises(S.plan)) planned[e.part] = (planned[e.part] || 0) + L.setsFor(e, wkN);
+  const parts = L.PARTS.filter(p => planned[p] || wp.byPart[p]);
+  const max = Math.max(1, ...parts.map(p => Math.max(planned[p] || 0, wp.byPart[p] || 0)));
+  const list = wp.sessions.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+  const md = L.parseDate(mon), sd = L.parseDate(sun);
+  return `<div class="eyebrow">${md.getMonth() + 1}月${md.getDate()}日 – ${sd.getMonth() + 1}月${sd.getDate()}日</div><h2>${esc(title)}</h2>
+    <div class="seg"><button data-act="week" data-w="this" class="${S.weekSel === 'this' ? 'on' : ''}">本周</button><button data-act="week" data-w="last" class="${S.weekSel === 'last' ? 'on' : ''}">上周</button></div>
+    <section class="card"><div class="eyebrow">本周目标</div>
+      ${wp.week ? `<h3 style="margin-top:4px">${esc(wp.week.title)}</h3><p class="tip">${esc(wp.week.goal)}</p>
+        <div class="big-n" style="margin-top:14px">${wp.hit}<small> / ${wp.total}</small></div><p class="meta">${esc(wp.label)}</p><div class="prog"><b style="width:${Math.round((wp.hit / Math.max(1, wp.total)) * 100)}%"></b></div>`
+        : n === 0 ? `<h3 style="margin-top:4px">8 周计划 ${esc(fmtDate(S.plan.startDate))}开始</h3><p class="tip">第 1 周的目标是定基准。这之前练的记录也会存下来，当作起点。</p>`
+        : '<h3 style="margin-top:4px">8 周练完了</h3><p class="tip">量体重、腰围、上臂围、胸围，拍同样角度的照片，和第 1 周比，再让 Claude 出下一个 8 周。</p>'}
+      <p class="meta" style="margin-top:12px">打卡 <b>${wp.checkins}</b> / ${wp.perWeek} 次</p></section>
+    <section class="card"><h3>打卡</h3>${vWeekRow(L.weekCalendar(S.plan, S.sessions, S.weekSel === 'this' ? today : sun), S.weekSel === 'this' ? today : '')}</section>
+    <section class="card"><h3>各部位组数</h3><p class="tip">左边是做了的，右边是这周计划的组数。</p><div class="bars">${parts.map(p => bar(p, wp.byPart[p] || 0, max, `${wp.byPart[p] || 0} / ${planned[p] || 0}`)).join('')}</div></section>
+    ${vWeekEx(mon)}
+    <section class="card"><h3>这周每天</h3>${list.length ? `<ul class="days">${list.map(x => `<li><div class="h"><b>${esc(fmtDate(x.date))} · ${esc(x.dayName)}</b><button data-act="open" data-id="${esc(x.id)}">打开</button></div><p class="tip">${esc(x.summary?.summary || (x.text ? '写了描述，还没生成总结' : '打了卡，还没写练了什么'))}</p></li>`).join('')}</ul>` : '<p class="tip">这周还没有打卡。</p>'}</section>
+    <section class="card"><h3>8 周</h3><div class="w8">${(S.plan.weeks || []).map(w => `<div class="${w.n === n ? 'now' : w.n < n ? 'past' : ''}"><b>${w.n}</b>${esc(w.title)}</div>`).join('')}</div></section>`;
+}
+function vWeekEx(mon) {
+  const { rows, extra } = L.weekByExercise(S.plan, S.sessions, mon);
+  const line = r => `<li class="${r.sets >= r.target ? 'full' : r.sets ? '' : 'zero'}"><b>${esc(r.name)}</b><span class="v">${r.sets}/${r.target} 组 · ${r.reps}${r.unknown ? '+' : ''} 次</span>${r.sets ? `<small>${esc(L.fmtSets(r.setsList))}</small>` : ''}</li>`;
+  return `<section class="card"><h3>每个动作做了多少</h3><p class="tip">做了的组数 / 这周计划的组数，次数是所有组加起来。按生成过总结的记录算。</p>
+    ${S.plan.days.map(d => `<h4>${esc(d.id)} · ${esc(d.name)}</h4><ul class="exw">${rows.filter(r => r.dayId === d.id).map(line).join('')}</ul>`).join('')}
+    ${extra.length ? `<h4>计划外</h4><ul class="exw">${extra.map(r => `<li><b>${esc(r.name)}</b><span class="v">${r.sets} 组 · ${r.reps}${r.unknown ? '+' : ''} 次</span><small>${esc(r.part)} · ${esc(L.fmtSets(r.setsList))}</small></li>`).join('')}</ul>` : ''}</section>`;
+}
+function vPlan() {
+  const p = S.plan;
+  if (!p) return '<div class="card"><h3>计划还没导入</h3></div>';
+  const n = L.programWeek(p, L.localDate());
+  return `<div class="planh"><div><div class="eyebrow">${esc(p.goal)} · ${esc(p.split)}</div><h2>训练计划 v${esc(p.version)}</h2></div>
+      ${p.status === 'confirmed' ? '<span class="badge">已确认</span>' : '<button class="hot" data-act="confirmplan">确认这版</button>'}</div>
+    <p class="tip">${esc([p.profile?.level, `一周 ${p.profile?.perWeek} 次`, `每次约 ${p.profile?.minutes} 分钟`, `伤病：${p.profile?.injuries}`].filter(Boolean).join(' · '))}</p>
+    <section class="card"><h3>怎么加重</h3><p class="tip">${esc(p.how)}</p></section>
+    <section class="card"><h3>8 周目标（${esc(fmtDate(p.startDate))}开始）</h3><ul class="days">${(p.weeks || []).map(w => `<li><div class="h"><b>第 ${w.n} 周 · ${esc(w.title)}</b>${w.n === n ? '<span class="badge">本周</span>' : ''}</div><p class="tip">${esc(w.goal)}</p></li>`).join('')}</ul></section>
+    ${p.days.map(d => { const ld = L.dayLoad(d, Math.max(1, Math.min(8, n || 1))); return `<section class="card"><h3>${esc(d.id)} · ${esc(d.name)}</h3><p class="tip">${esc(d.when)} · 约 ${ld.min} 分钟 · 约 ${L.kcal(ld.metMin, bodyKg())} 千卡</p>
+      <ul class="plist">${d.ex.map(e => `<li><div class="h"><b>${esc(e.name)}</b><span class="pt">${e.sets} 组 × ${e.range[0]}–${e.range[1]}</span></div><button class="pv" data-act="pv" data-id="${esc(e.id)}">${S.pv.has(e.id) ? '收起示范' : '▶ 示范'}</button>${S.pv.has(e.id) ? vVideo(e) : ''}</li>`).join('')}</ul></section>`; }).join('')}
+    <section class="card"><h3>你的体重</h3><p class="tip">只用来估热量：MET × 体重 × 时间，误差 ±25% 左右。</p>
+      <label class="wt"><input id="weight" inputmode="decimal" value="${esc(S.profile?.weightKg ?? '')}" placeholder="${L.DEFAULT_KG}" aria-label="体重 kg"> kg</label></section>
+    <p class="foot">${esc(p.credits || '')}</p>
+    ${(p.log || []).length ? `<section class="card"><h3>改动记录</h3><ul class="log">${p.log.slice().reverse().map(x => `<li><span>${esc(x.date)}</span>${esc(x.text)}</li>`).join('')}</ul></section>` : ''}`;
+}
+
+const modelSig = () => JSON.stringify([S.view, S.cur, S.more, S.pickDay, S.pickDate, S.weekSel, S.problem, S.ready, S.plan, S.sessions.map(x => [x.id, x.checkedInAt, x.summary, x.summaryOf === x.text]), S.profile, S.busy, S.msg, [...S.pv], !!S.sample, !!S.dict]);
+function render() {
+  const a = document.activeElement, keep = a && a.id === 'text' ? [a.selectionStart, a.selectionEnd] : null;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  view.innerHTML = S.problem ? `<div class="card"><h3>打不开数据</h3><p class="tip">${esc(S.problem)}</p></div>`
+    : !(S.ready.plan && S.ready.sessions) ? '<p class="empty">正在读取训练记录…</p>'
+    : S.view === 'week' ? vWeek() : S.view === 'plan' ? vPlan() : vToday();
+  if (keep) { const t = $('#text'); if (t) { t.focus({ preventScroll: true }); try { t.setSelectionRange(keep[0], keep[1]); } catch {} } }
+  wireVideos();
+  S.sig = modelSig();
+}
+const soft = () => { if (modelSig() !== S.sig) render(); };
+
+// ---------- actions ----------
+function checkIn(dayId, date, text) {
+  const day = dayById(dayId);
+  if (!day) return null;
+  const id = `${date}_${dayId}`;
+  if (sess(id)) { S.cur = id; return sess(id); }
+  const s = { id, date, week: L.isoWeek(L.parseDate(date)), dayId, dayName: day.name, checkedInAt: Date.now(), text: text || '' };
+  if (date !== L.localDate()) s.backfilled = true;
+  S.sessions = [s, ...S.sessions]; S.cur = id; saveDoc('workouts/' + id, s);
+  if (date === L.localDate()) { S.draft = ''; try { localStorage.removeItem(draftKey()); } catch {} }
+  return s;
+}
+function setText(v) {
+  const s = curSess() || (S.view === 'today' ? S.sessions.find(x => x.date === L.localDate()) : null);
+  if (s) { s.text = v; saveDoc('workouts/' + s.id, s); }
+  else { S.draft = v; try { localStorage.setItem(draftKey(), v); } catch {} }
+}
+async function askClaude(prompt) {
+  const opts = { modelTier: 'default' };
+  try { return await S.sample.json(prompt, opts); }
+  catch (e) {
+    if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) throw e;
+    const r = await S.sample(prompt, opts);
+    return JSON.parse(((r && r.text) || '').match(/\{[\s\S]*\}/)?.[0] || '{}');
+  }
+}
+async function summarize() {
+  if (S.busy) return;
+  const text = ($('#text')?.value || '').trim();
+  if (!text) { S.msg = '先写几句今天练了什么。'; render(); return; }
+  if (!S.sample) { S.msg = '这里用不了自动总结，请在 claude.ai 登录后打开这个页面。'; render(); return; }
+  const today = L.localDate(), tp = L.todayPlan(S.plan, S.sessions, today);
+  let s = curSess() || S.sessions.filter(x => x.date === today).at(-1) || checkIn(tp.dayId || tp.next, today, text);
+  s.text = text; saveDoc('workouts/' + s.id, s);
+  const prompt = L.summaryPrompt(S.plan, dayById(s.dayId), text);
+  S.busy = true; S.msg = ''; render();
+  try {
+    const sm = L.cleanSummary(await askClaude(prompt), S.plan);
+    const s2 = sess(s.id) || s;
+    s2.summary = sm; s2.summaryOf = text; s2.summaryAt = Date.now();
+    saveDoc('workouts/' + s2.id, s2);
+    if (!sm.items.length && !sm.cardio.length) S.msg = '没读出具体动作。写上动作名、重量、每组几个，再点一次。';
+  } catch (e) {
+    S.msg = e?.code === 'not_granted' ? '没有允许这个页面调用 Claude，所以生成不了总结。' : e?.code === 'rate_limited' ? '点得太频繁了，过一会儿再试。' : '总结没生成出来，再点一次试试。';
+  } finally {
+    S.busy = false; render();
+    if (!S.msg) document.querySelector('.sum')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+view.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  switch (act) {
+    case 'checkin': {
+      const date = b.dataset.date ? S.pickDate : L.localDate();
+      const text = date === L.localDate() ? S.draft : '';
+      checkIn(b.dataset.d, date, text); S.more = false; S.pickDay = null; S.pickDate = L.localDate(); render(); window.scrollTo({ top: 0 }); break;
+    }
+    case 'uncheck': {
+      const gone = sess(b.dataset.id); if (!gone) break;
+      S.sessions = S.sessions.filter(x => x.id !== gone.id); if (S.cur === gone.id) S.cur = null; removeSess(gone.id);
+      if (gone.date === L.localDate() && gone.text) { S.draft = gone.text; try { localStorage.setItem(draftKey(), gone.text); } catch {} }
+      render();
+      undo('取消了今天的打卡', () => { S.sessions = [gone, ...S.sessions]; S.cur = gone.id; S.draft = ''; try { localStorage.removeItem(draftKey()); } catch {} saveDoc('workouts/' + gone.id, gone); render(); }); break;
+    }
+    case 'summarize': summarize(); break;
+    case 'tonext': document.getElementById('next')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+    case 'mic': {
+      const d = S.dict; if (!d) break;
+      if (S.listening) { d.stop().catch(() => {}); break; }
+      d.start().catch(e => { S.listening = false; S.msg = e?.code === 'not_granted' ? '没有允许用麦克风，可以直接打字。' : '话筒没打开，再点一次。'; render(); });
+      break;
+    }
+    case 'more': S.more = !S.more; if (!S.more) { S.pickDay = null; S.pickDate = L.localDate(); } render(); break;
+    case 'pickday': S.pickDay = b.dataset.d; render(); break;
+    case 'open': S.cur = b.dataset.id; location.hash = 'today'; if (S.view === 'today') render(); break;
+    case 'totoday': S.cur = null; S.msg = ''; render(); window.scrollTo({ top: 0 }); break;
+    case 'tab': location.hash = b.dataset.v; break;
+    case 'week': S.weekSel = b.dataset.w; render(); break;
+    case 'pv': S.pv.has(b.dataset.id) ? S.pv.delete(b.dataset.id) : S.pv.add(b.dataset.id); render(); break;
+    case 'useexample':
+      fetch('plan.example.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(p => {
+        p.startDate = firstMonday(); p.status = 'draft';
+        p.log = [...(p.log || []), { date: L.localDate(), text: `用示例计划开始，第 1 周从 ${p.startDate} 开始` }];
+        S.plan = p; saveDoc('plan/current', p); render();
+      }).catch(() => setStatus('没找到 plan.example.json')); break;
+    case 'confirmplan': S.plan.status = 'confirmed'; S.plan.log = [...(S.plan.log || []), { date: L.localDate(), text: `确认计划 v${S.plan.version}` }]; saveDoc('plan/current', S.plan); render(); break;
+  }
+});
+view.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.id === 'pickdate') { S.pickDate = el.value || L.localDate(); return; }
+  if (el.dataset.f === 'text') { setText(el.value); S.sig = modelSig(); }
+});
+view.addEventListener('change', ev => {
+  if (ev.target.id === 'pickdate') render();
+  if (ev.target.id === 'weight') {
+    const v = num(ev.target.value.trim());
+    if (v != null && (v < 30 || v > 250)) { setStatus('体重填 30–250 之间'); return; }
+    S.profile = { ...(S.profile || {}), weightKg: v, weightAt: L.localDate() };
+    saveDoc('profile/me', S.profile); render();
+  }
+});
+view.addEventListener('toggle', ev => {
+  if (ev.target.classList && ev.target.classList.contains('todayex')) { S.openToday = ev.target.open; if (ev.target.open) wireVideos(); return; }
+  const id = ev.target.dataset && ev.target.dataset.how;
+  if (id) ev.target.open ? howOpen.add(id) : howOpen.delete(id);
+}, true);
+document.querySelector('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
+function go() {
+  const v = location.hash.slice(1);
+  S.view = ['today', 'week', 'plan'].includes(v) ? v : 'today';
+  render(); window.scrollTo({ top: 0 });
+}
+addEventListener('hashchange', go);
+
+// ---------- data ----------
+function wireDictation(d) {
+  d.onPartial(({ text }) => { const p = $('#partial'); if (p) { p.hidden = !text; p.textContent = text || ''; } });
+  d.onFinal(({ text }) => {
+    const t = $('#text'); if (!text) return;
+    const old = t ? t.value : (curSess()?.text || S.draft || '');
+    const v = old && !/[\s，。,.;；]$/.test(old) ? `${old}，${text}` : old + text;
+    if (t) t.value = v;
+    setText(v);
+    const p = $('#partial'); if (p) { p.hidden = true; p.textContent = ''; }
+  });
+  d.onState(({ state }) => {
+    S.listening = state === 'listening';
+    const b = view.querySelector('[data-act="mic"]'); if (b) b.textContent = S.listening ? '■ 停' : '🎤 说';
+  });
+}
+async function boot() {
+  const use = n => (window.claude ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+  const [db, sample, dict] = await Promise.all([use('db'), use('sample'), use('dictation')]);
+  if (!db) { S.problem = '这个页面要在 claude.ai 登录后打开，训练记录才能保存和同步。'; setStatus('未连接'); render(); return; }
+  S.db = db; S.sample = sample; S.dict = dict;
+  if (dict) wireDictation(dict);
+  const slow = setTimeout(() => { if (!(S.ready.plan && S.ready.sessions)) setStatus('网络慢，还在连…'); }, 10000);
+  const fail = e => { clearTimeout(slow); setStatus(e && e.code === 'revoked' ? '没有权限了' : '连接断了，刷新再试'); };
+  const ready = () => { if (S.ready.plan && S.ready.sessions) { clearTimeout(slow); if (!pending.size) setStatus('已同步'); } };
+  db.doc('plan/current').onSnapshot(snap => {
+    const p = pending.get('plan/current');
+    S.plan = p ? p.obj : snap.exists ? structuredClone(snap.data()) : null;
+    S.ready.plan = true; ready(); soft();
+  }, fail);
+  db.collection('workouts').orderBy('date', 'desc').limit(200).onSnapshot(snap => {
+    const list = snap.docs.map(d => ({ ...structuredClone(d.data()), id: d.id }));
+    for (const [k, p] of pending) {
+      if (!k.startsWith('workouts/')) continue;
+      const at = list.findIndex(x => x.id === p.obj.id);
+      if (at >= 0) list[at] = p.obj; else list.push(p.obj);
+    }
+    S.sessions = list; S.ready.sessions = true;
+    ready(); soft();
+  }, fail);
+  db.doc('profile/me').onSnapshot(snap => {
+    const p = pending.get('profile/me');
+    S.profile = p ? p.obj : snap.exists ? structuredClone(snap.data()) : null;
+    soft();
+  }, () => {});
+}
+// A new day: the page moves on by itself (no tap needed), also when the phone wakes the page up.
+let shownDay = L.localDate();
+function dayTick() {
+  const d = L.localDate();
+  if (d === shownDay) return;
+  shownDay = d; S.cur = null; S.more = false; S.pickDay = null; S.pickDate = d; S.msg = ''; S.openToday = false;
+  try { S.draft = localStorage.getItem(draftKey()) || ''; } catch { S.draft = ''; }
+  render();
+}
+setInterval(dayTick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dayTick(); });
+addEventListener('focus', dayTick);
+go();
+boot();
+}
+</script>
+</body>
+</html>

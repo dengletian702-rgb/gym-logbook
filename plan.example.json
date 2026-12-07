@@ -1,0 +1,633 @@
+{
+  "version": 2,
+  "status": "draft",
+  "goal": "增肌塑形",
+  "split": "部位分化（胸三头 / 背二头 / 腿 / 肩核心）",
+  "startDate": "2026-12-07",
+  "profile": {
+    "level": "有基础，知道各动作的重量",
+    "perWeek": 4,
+    "minutes": 60,
+    "injuries": "没有"
+  },
+  "how": "每组做到离力竭还剩 1–2 个。重量能做到区间上限（比如 8–12 的 12 个）的组数都做满了，下次加一档；没做满就同样重量多做 1 个。组间休息 1.5–2 分钟。",
+  "credits": "示范视频来自 wger.de（作者 Goulart，CC BY-SA 4.0），已剪成 10 秒内、去掉声音；腿屈伸和绳索卷腹是 free-exercise-db 的两张照片（公共领域）。",
+  "weeks": [
+    {
+      "n": 1,
+      "title": "定基准",
+      "goal": "每个动作用你现在的重量，做到离力竭还剩 2 个左右，把重量和每组次数写进描述区。第一次练之前量一次体重、腰围、上臂围、胸围，拍正面和侧面照片，第 8 周拿来对比。",
+      "check": "baseline"
+    },
+    {
+      "n": 2,
+      "title": "加次数",
+      "goal": "重量不变，每个动作比第 1 周多做 1–2 个。",
+      "check": "reps"
+    },
+    {
+      "n": 3,
+      "title": "做到上限",
+      "goal": "重量不变，尽量每组都做到区间上限（8–12 的做到 12）。",
+      "check": "top"
+    },
+    {
+      "n": 4,
+      "title": "加重",
+      "goal": "做到上限的动作加一档重量，次数回到区间下限；没做到上限的继续加次数。",
+      "check": "load"
+    },
+    {
+      "n": 5,
+      "title": "加组",
+      "goal": "每个动作多做 1 组，重量和次数守住第 4 周的水平。",
+      "check": "sets"
+    },
+    {
+      "n": 6,
+      "title": "加次数",
+      "goal": "多出来的那组保留，重量不变，次数往上限推。",
+      "check": "reps"
+    },
+    {
+      "n": 7,
+      "title": "再加重",
+      "goal": "做到上限的动作再加一档。这是 8 周里最重的一周。",
+      "check": "load"
+    },
+    {
+      "n": 8,
+      "title": "减量和对比",
+      "goal": "每个动作只做一半的组数，重量不变，让身体缓一缓。周末再量体重、腰围、上臂围、胸围，拍同样角度的照片，和第 1 周比。",
+      "check": "deload"
+    }
+  ],
+  "days": [
+    {
+      "id": "A",
+      "short": "胸三头",
+      "name": "胸 + 三头",
+      "when": "建议周一",
+      "dow": 1,
+      "warmup": {
+        "min": 6,
+        "met": 3.5,
+        "text": "跑步机或椭圆机 5 分钟，再用很轻的重量做 1 组器械平推"
+      },
+      "ex": [
+        {
+          "id": "chest-press",
+          "name": "器械平推",
+          "part": "胸",
+          "sets": 4,
+          "range": [
+            8,
+            12
+          ],
+          "step": 5,
+          "tip": "推的时候呼气，肩膀不要往前耸",
+          "how": [
+            "调座椅，让把手对着胸口中部；后背和屁股贴紧",
+            "肩胛骨往后夹，推到手臂快伸直，手肘不锁死",
+            "用 2 秒慢慢放回，胸口有拉伸感再推"
+          ],
+          "met": 3.5,
+          "minPerSet": 3,
+          "video": {
+            "file": "chest-press.mp4",
+            "src": "videos/chest-press.mp4",
+            "source": "https://wger.de/en/exercise/1694/view/"
+          }
+        },
+        {
+          "id": "incline-cable-press",
+          "name": "上斜绳索推胸",
+          "part": "胸",
+          "sets": 3,
+          "range": [
+            10,
+            12
+          ],
+          "step": 2.5,
+          "tip": "练上胸，比平推轻一些",
+          "how": [
+            "上斜凳调到 30 度左右，放在两个绳索中间，滑轮调到低位",
+            "握住把手躺好，从胸口两侧往斜上方推，最后两手靠近",
+            "慢慢放回到胸口两侧"
+          ],
+          "met": 3.5,
+          "minPerSet": 3,
+          "video": {
+            "file": "incline-cable-press.mp4",
+            "src": "videos/incline-cable-press.mp4",
+            "source": "https://wger.de/en/exercise/1660/view/"
+          }
+        },
+        {
+          "id": "cable-fly",
+          "name": "坐姿绳索夹胸",
+          "part": "胸",
+          "sets": 3,
+          "range": [
+            12,
+            15
+          ],
+          "step": 2.5,
+          "tip": "手肘角度全程不变",
+          "how": [
+            "坐在两个绳索中间，把手调到肩膀高度，手肘微弯",
+            "像抱一棵大树，两手往身前合拢，挤一下胸",
+            "慢慢张开到胸口有拉伸感"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "cable-fly.mp4",
+            "src": "videos/cable-fly.mp4",
+            "source": "https://wger.de/en/exercise/1922/view/"
+          }
+        },
+        {
+          "id": "rope-pushdown",
+          "name": "绳索下压",
+          "part": "手臂",
+          "sets": 3,
+          "range": [
+            10,
+            12
+          ],
+          "step": 2.5,
+          "tip": "练三头（上臂后侧）",
+          "how": [
+            "绳索装绳子把手、调到高位，站直，上臂贴住身体",
+            "只动小臂往下压到手臂伸直，最后把绳子往两边分开一点",
+            "慢慢回到小臂和地面平行，上臂不动"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "rope-pushdown.mp4",
+            "src": "videos/rope-pushdown.mp4",
+            "source": "https://wger.de/en/exercise/1900/view/"
+          }
+        },
+        {
+          "id": "overhead-cable-ext",
+          "name": "绳索过头臂屈伸",
+          "part": "手臂",
+          "sets": 3,
+          "range": [
+            10,
+            12
+          ],
+          "step": 2.5,
+          "tip": "练三头长头，手肘别往外张",
+          "how": [
+            "绳索装绳子，背对绳索，双手把绳子举到头后",
+            "身体稍前倾，上臂贴着耳朵不动，小臂往前上方伸直",
+            "慢慢弯回去，上臂后侧有拉伸感"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "overhead-cable-ext.mp4",
+            "src": "videos/overhead-cable-ext.mp4",
+            "source": "https://wger.de/en/exercise/1513/view/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "short": "背二头",
+      "name": "背 + 二头",
+      "when": "建议周二",
+      "dow": 2,
+      "warmup": {
+        "min": 6,
+        "met": 3.5,
+        "text": "划船机慢划 5 分钟，再用很轻的重量做 1 组高位下拉"
+      },
+      "ex": [
+        {
+          "id": "lat-pulldown",
+          "name": "高位下拉",
+          "part": "背",
+          "sets": 4,
+          "range": [
+            8,
+            12
+          ],
+          "step": 5,
+          "tip": "用背发力，不是用手臂拽",
+          "how": [
+            "调好大腿垫压住腿，双手比肩宽握横杆",
+            "挺胸，身体稍微后仰，手肘往下往后拉，杆拉到锁骨附近",
+            "慢慢放回到手臂伸直，背被拉开"
+          ],
+          "met": 3.5,
+          "minPerSet": 3,
+          "video": {
+            "file": "lat-pulldown.mp4",
+            "src": "videos/lat-pulldown.mp4",
+            "source": "https://wger.de/en/exercise/355/view/"
+          }
+        },
+        {
+          "id": "machine-row",
+          "name": "坐姿器械划船",
+          "part": "背",
+          "sets": 4,
+          "range": [
+            10,
+            12
+          ],
+          "step": 5,
+          "tip": "胸口一直贴着垫子",
+          "how": [
+            "调座椅，胸口贴住胸垫，手刚好够到把手",
+            "手肘贴着身体往后拉，最后夹紧肩胛骨停 1 秒",
+            "慢慢送回去到手臂伸直"
+          ],
+          "met": 3.5,
+          "minPerSet": 3,
+          "video": {
+            "file": "machine-row.mp4",
+            "src": "videos/machine-row.mp4",
+            "source": "https://wger.de/en/exercise/1725/view/"
+          }
+        },
+        {
+          "id": "cable-row",
+          "name": "坐姿绳索划船",
+          "part": "背",
+          "sets": 3,
+          "range": [
+            10,
+            12
+          ],
+          "step": 5,
+          "tip": "不靠后仰借力",
+          "how": [
+            "坐好，脚踩踏板，膝盖微弯，握住 V 形把手",
+            "挺胸坐直，把手拉到肚脐，夹紧后背",
+            "慢慢送回去，身体不要前后晃"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "cable-row.mp4",
+            "src": "videos/cable-row.mp4",
+            "source": "https://wger.de/en/exercise/1117/view/"
+          }
+        },
+        {
+          "id": "cable-curl",
+          "name": "绳索弯举",
+          "part": "手臂",
+          "sets": 3,
+          "range": [
+            10,
+            12
+          ],
+          "step": 2.5,
+          "tip": "身体不要晃，手肘不往前跑",
+          "how": [
+            "绳索调到低位装直杆，站直，手肘贴住身体两侧",
+            "只动小臂往上弯到最高，挤一下二头",
+            "慢慢放下到手臂快伸直"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "cable-curl.mp4",
+            "src": "videos/cable-curl.mp4",
+            "source": "https://wger.de/en/exercise/95/view/"
+          }
+        },
+        {
+          "id": "cable-hammer-curl",
+          "name": "绳索锤式弯举",
+          "part": "手臂",
+          "sets": 3,
+          "range": [
+            10,
+            15
+          ],
+          "step": 2.5,
+          "tip": "练二头和小臂外侧",
+          "how": [
+            "绳索调到低位装绳子，掌心相对握住",
+            "手肘贴身体，往上弯到绳子靠近肩膀",
+            "慢慢放下"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "cable-hammer-curl.mp4",
+            "src": "videos/cable-hammer-curl.mp4",
+            "source": "https://wger.de/en/exercise/275/view/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "short": "腿",
+      "name": "腿",
+      "when": "建议周四",
+      "dow": 4,
+      "warmup": {
+        "min": 6,
+        "met": 3.5,
+        "text": "单车 5 分钟，再用很轻的重量做 1 组倒蹬"
+      },
+      "ex": [
+        {
+          "id": "leg-press",
+          "name": "倒蹬",
+          "part": "腿",
+          "sets": 4,
+          "range": [
+            8,
+            12
+          ],
+          "step": 10,
+          "tip": "膝盖和脚尖同一个方向",
+          "how": [
+            "坐好，后背贴紧靠背，双脚与肩同宽踩在踏板中间",
+            "松开保险，屈膝放下到大腿贴近胸口、屁股不离开坐垫",
+            "脚掌发力推回去，膝盖不锁死"
+          ],
+          "met": 5,
+          "minPerSet": 3,
+          "video": {
+            "file": "leg-press.mp4",
+            "src": "videos/leg-press.mp4",
+            "source": "https://wger.de/en/exercise/371/view/"
+          }
+        },
+        {
+          "id": "hack-squat",
+          "name": "哈克深蹲",
+          "part": "腿",
+          "sets": 3,
+          "range": [
+            8,
+            12
+          ],
+          "step": 5,
+          "tip": "练大腿前侧",
+          "how": [
+            "肩膀顶住肩垫，后背贴紧，双脚与肩同宽",
+            "松开保险，蹲到大腿与踏板平行或更低",
+            "脚掌发力站起，膝盖不锁死"
+          ],
+          "met": 5,
+          "minPerSet": 3,
+          "video": {
+            "file": "hack-squat.mp4",
+            "src": "videos/hack-squat.mp4",
+            "source": "https://wger.de/en/exercise/1414/view/"
+          }
+        },
+        {
+          "id": "leg-extension",
+          "name": "腿屈伸",
+          "part": "腿",
+          "sets": 3,
+          "range": [
+            12,
+            15
+          ],
+          "step": 5,
+          "tip": "示范是两张照片，没有视频",
+          "how": [
+            "调靠背，让膝盖对着机器的转轴，小腿垫压在脚踝上方",
+            "小腿往上踢到腿伸直，大腿前侧挤 1 秒",
+            "慢慢放下，不要让重量片砸下去"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "leg-extension-photos.mp4",
+            "src": "videos/leg-extension-photos.mp4",
+            "source": "https://github.com/yuhonas/free-exercise-db"
+          }
+        },
+        {
+          "id": "seated-leg-curl",
+          "name": "坐姿腿弯举",
+          "part": "腿",
+          "sets": 3,
+          "range": [
+            10,
+            12
+          ],
+          "step": 5,
+          "tip": "练大腿后侧",
+          "how": [
+            "调好靠背，膝盖对着转轴，大腿压垫压住大腿",
+            "小腿往下往后勾到最大",
+            "慢慢放回去"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "seated-leg-curl.mp4",
+            "src": "videos/seated-leg-curl.mp4",
+            "source": "https://wger.de/en/exercise/366/view/"
+          }
+        },
+        {
+          "id": "hip-thrust",
+          "name": "臀推",
+          "part": "腿",
+          "sets": 3,
+          "range": [
+            8,
+            12
+          ],
+          "step": 10,
+          "tip": "练臀，腰不要往上拱",
+          "how": [
+            "上背靠在凳子或机器靠垫上，杠或垫子放在髋部",
+            "屁股发力把髋往上顶到身体成一条直线，顶端夹紧 1 秒",
+            "慢慢放下到屁股快碰地"
+          ],
+          "met": 5,
+          "minPerSet": 3,
+          "video": {
+            "file": "hip-thrust.mp4",
+            "src": "videos/hip-thrust.mp4",
+            "source": "https://wger.de/en/exercise/294/view/"
+          }
+        },
+        {
+          "id": "standing-calf",
+          "name": "站姿提踵",
+          "part": "腿",
+          "sets": 4,
+          "range": [
+            12,
+            15
+          ],
+          "step": 5,
+          "tip": "练小腿，慢一点比重一点有用",
+          "how": [
+            "前脚掌踩在台阶边缘，脚后跟悬空",
+            "脚后跟往上提到最高，停 1 秒",
+            "慢慢放下到小腿有拉伸感"
+          ],
+          "met": 3.5,
+          "minPerSet": 2,
+          "video": {
+            "file": "standing-calf.mp4",
+            "src": "videos/standing-calf.mp4",
+            "source": "https://wger.de/en/exercise/622/view/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "short": "肩核心",
+      "name": "肩 + 核心",
+      "when": "建议周五",
+      "dow": 5,
+      "warmup": {
+        "min": 6,
+        "met": 3.5,
+        "text": "椭圆机 5 分钟，手臂绕环，再用很轻的重量做 1 组推肩"
+      },
+      "ex": [
+        {
+          "id": "machine-shoulder-press",
+          "name": "器械推肩",
+          "part": "肩",
+          "sets": 4,
+          "range": [
+            8,
+            12
+          ],
+          "step": 5,
+          "tip": "腰不要离开靠背",
+          "how": [
+            "调座椅，让把手在肩膀高度，后背贴紧靠背",
+            "往上推到手臂快伸直，手肘不锁死",
+            "慢慢放回到把手和肩膀同高"
+          ],
+          "met": 3.5,
+          "minPerSet": 3,
+          "video": {
+            "file": "machine-shoulder-press.mp4",
+            "src": "videos/machine-shoulder-press.mp4",
+            "source": "https://wger.de/en/exercise/543/view/"
+          }
+        },
+        {
+          "id": "machine-lateral",
+          "name": "器械侧平举",
+          "part": "肩",
+          "sets": 4,
+          "range": [
+            12,
+            15
+          ],
+          "step": 2.5,
+          "tip": "练肩膀侧面，肩宽看起来更宽",
+          "how": [
+            "调座椅，让肩膀对着机器转轴，手臂外侧贴住垫子",
+            "手臂往两侧抬到和肩膀同高",
+            "慢慢放下"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "machine-lateral.mp4",
+            "src": "videos/machine-lateral.mp4",
+            "source": "https://wger.de/en/exercise/1744/view/"
+          }
+        },
+        {
+          "id": "rear-delt-fly",
+          "name": "反向飞鸟",
+          "part": "肩",
+          "sets": 3,
+          "range": [
+            12,
+            15
+          ],
+          "step": 2.5,
+          "tip": "练肩膀后侧，体态更挺",
+          "how": [
+            "面朝蝴蝶机坐好，胸口贴垫，握住把手（把手调到最后面）",
+            "手臂往两侧往后打开到和身体成一条线",
+            "慢慢合回去"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "rear-delt-fly.mp4",
+            "src": "videos/rear-delt-fly.mp4",
+            "source": "https://wger.de/en/exercise/1775/view/"
+          }
+        },
+        {
+          "id": "cable-front-raise",
+          "name": "绳索前平举",
+          "part": "肩",
+          "sets": 3,
+          "range": [
+            10,
+            15
+          ],
+          "step": 2.5,
+          "tip": "前束平推时也在练，这里不用太重",
+          "how": [
+            "绳索调到低位，背对或侧对绳索站好，握住把手",
+            "手臂微弯往前抬到和肩膀同高",
+            "慢慢放下"
+          ],
+          "met": 3.5,
+          "minPerSet": 2.5,
+          "video": {
+            "file": "cable-front-raise.mp4",
+            "src": "videos/cable-front-raise.mp4",
+            "source": "https://wger.de/en/exercise/1731/view/"
+          }
+        },
+        {
+          "id": "cable-crunch",
+          "name": "绳索卷腹",
+          "part": "核心",
+          "sets": 3,
+          "range": [
+            12,
+            15
+          ],
+          "step": 5,
+          "tip": "示范是两张照片，没有视频",
+          "how": [
+            "绳索装绳子调到高位，面对绳索跪下，双手把绳子放在头两侧",
+            "用腹肌把上身往下卷，手肘往膝盖靠",
+            "慢慢回到起始，屁股不动"
+          ],
+          "met": 2.8,
+          "minPerSet": 2,
+          "video": {
+            "file": "cable-crunch-photos.mp4",
+            "src": "videos/cable-crunch-photos.mp4",
+            "source": "https://github.com/yuhonas/free-exercise-db"
+          }
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "date": "2026-12-05",
+      "text": "示例计划：有基础、一周 4 次各 1 小时、增肌塑形、没有伤病。部位分化，全是健身房器械和绳索动作，每个动作带示范视频，8 周每周一个目标"
+    }
+  ]
+}
