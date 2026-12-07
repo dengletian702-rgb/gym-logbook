@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>训练台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain gym logbook, read with one thumb between sets
+   IDEA: three things a day: check in, follow the list (each move with its own clip), say what you did
+   COLOUR+TYPE: warm stone ground, white cards, one hot orange for "done"; Barlow Condensed figures over PingFang
+   LAYOUT: one 600px column, three tabs pinned at the bottom within thumb reach */
+:root{color-scheme:light dark;--bg:light-dark(#eeece7,#121110);--card:light-dark(#fbfaf7,#1c1b19);--line:light-dark(#e0ddd5,#2e2c28);--field:light-dark(#e8e5df,#27251f);--ink:light-dark(#1b1a17,#f2efe9);--mute:light-dark(#757066,#9c968c);--hot:#e0501a;--hot2:light-dark(#fbe4d9,#3a2116);--bad:light-dark(#b3261e,#c8443a);--num:"Barlow Condensed","DIN Condensed",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 104px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--hot) 60%,transparent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 4px 12px}
+.top b{font-size:17px}#sync{font-size:13px;color:var(--mute)}
+h2{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:4px 0 0;text-wrap:balance}
+h3{margin:0;font-size:21px;line-height:1.25}
+h4{margin:18px 0 6px;font-size:15px;color:var(--mute);font-weight:600}
+.eyebrow{font-size:14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-top:14px}
+.hot{background:var(--hot);color:#fff;border-radius:14px;padding:0 20px;min-height:52px;font-weight:700;font-size:17px}
+.big{width:100%;min-height:56px;border-radius:18px;font-size:18px;font-weight:600;margin-top:14px;background:var(--field)}
+.big.hot{background:var(--hot);color:#fff}
+a.big{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.lnk{color:var(--mute);min-height:44px;padding:0 4px}
+.ghost{border:1px solid var(--line);border-radius:14px;padding:0 16px;min-height:52px;font-size:16px;flex:none;background:var(--card)}
+.empty{color:var(--mute);padding:24px 4px}
+.tip{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);margin:10px 0 0}
+.meta{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.banner{background:var(--hot2);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.banner button{color:var(--hot);font-weight:700;min-height:40px;flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px}.acts button{min-height:44px;font-size:16px;color:var(--mute)}
+
+/* check-in */
+.ci{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;margin-top:14px}
+.ci.due{border:2px solid var(--hot)}
+.ci.on{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--hot);border-color:var(--hot);color:#fff}
+.ci-mark{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ci-mark svg,.ci-btn svg{width:30px;height:30px;stroke:var(--hot);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ci-btn svg{width:26px;height:26px;stroke:#fff}
+.ci-k{font-size:15px;color:var(--mute);font-weight:600}.ci.on .ci-k{color:#fff;opacity:.9}
+.ci-v{font-size:22px;font-weight:800;margin-top:2px}.ci-v.huge{font-size:clamp(34px,10vw,44px);line-height:1.1}
+.ci-x{color:#fff;opacity:.9;font-size:15px}
+.ci-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:66px;font-size:22px;font-weight:800;border-radius:20px}
+.ci-roll{margin:10px 0 0;font-size:15px;background:var(--hot2);border-radius:12px;padding:8px 12px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.wd{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mute);line-height:1.2}
+.wd i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font:700 18px/1 var(--num);font-style:normal;color:var(--mute);background:var(--card)}
+.wd.done i{background:var(--hot);border-color:var(--hot);color:#fff}
+.wd.today i{border:2.5px solid var(--hot);color:var(--hot)}
+.wd.missed i{border-style:dashed}
+.wd.rest i{border-color:transparent;background:transparent;font:500 13px/1 -apple-system,"PingFang SC",sans-serif}
+.wd small{font-size:11px;min-height:13px}
+.wkc{font-size:15px;color:var(--mute);margin:10px 0 0}.wkc b{color:var(--ink);font:700 20px/1 var(--num)}
+.wd.now span{color:var(--hot);font-weight:700}.wd.now.rest i{border:2px solid var(--hot);color:var(--hot);background:var(--card)}
+.nextc{width:100%;text-align:left;font:inherit;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:10px;padding:14px 16px;border-radius:18px;border:2px solid var(--hot);background:var(--card);color:inherit;text-decoration:none}
+.nextc .k{font-size:14px;color:var(--hot);font-weight:700}.nextc b{font-size:19px}.nextc .go{margin-left:auto;font-size:14px;color:var(--mute)}
+.kick{font-size:14px;font-weight:700;color:var(--hot);margin-bottom:2px}
+.todayex{margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.todayex>summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.todayex[open]>summary{color:var(--mute)}
+.goal{display:block;width:100%;text-align:left;margin-top:14px;background:var(--hot2);border-radius:18px;padding:12px 14px}
+.goal .k{font-size:13px;color:var(--mute)}.goal b{display:block;font-size:17px;margin-top:1px}.goal span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+
+/* exercises */
+.sec{margin-top:30px}
+.warm{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.ex{margin-top:26px;padding-top:4px}
+.exh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.no{font:600 26px/1 var(--num);color:var(--mute)}
+.exh h3{font-size:24px;font-weight:800}
+.tgt{font:700 24px/1 var(--num);color:var(--hot);white-space:nowrap;margin-left:auto}
+.aim{margin:6px 0 0;font-size:15px;color:var(--mute)}.aim b{color:var(--ink);font-weight:600}
+.got{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--field);color:var(--mute);font-size:15px}
+.got .k{white-space:nowrap}.got b{font:700 28px/1 var(--num);color:var(--ink);margin-right:2px}
+.got.on{background:var(--hot2)}.got.on b{color:var(--hot)}
+.got small{flex-basis:100%;font-size:14px;color:var(--mute)}
+.exw{list-style:none;margin:0;padding:0}
+.exw li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}
+.exw .v{font:500 19px/1.3 var(--num);white-space:nowrap;text-align:right}.exw .full .v{color:var(--hot);font-weight:700}.exw .zero{color:var(--mute)}
+.exw small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.vid{margin-top:10px;border-radius:18px;overflow:hidden;background:#111;aspect-ratio:16/9}
+.vid.r32{aspect-ratio:3/2;background:#fff}
+.vid video{width:100%;height:100%;object-fit:contain;display:block}
+.vid.none{display:grid;place-items:center;color:var(--mute);background:var(--field);font-size:14px}
+.how{margin-top:4px;font-size:15px}.how summary{min-height:40px;display:flex;align-items:center;color:var(--mute);cursor:pointer}
+.how ol{margin:2px 0 6px;padding-left:1.3em}.how li{margin:4px 0}
+
+/* description + summary */
+.desc{margin-top:36px;background:var(--card);border:2px solid var(--ink);border-radius:24px;padding:18px}
+.desc textarea{width:100%;min-height:160px;margin-top:10px;border:1px solid var(--line);background:var(--field);border-radius:14px;padding:12px;font-size:16px;line-height:1.55;resize:vertical}
+.dbtn{display:flex;gap:10px;margin-top:10px}.dbtn .hot{flex:1}
+#partial{color:var(--mute);font-size:14px;margin:6px 0 0}
+.msg{margin:10px 0 0;color:var(--bad);font-size:15px}
+.sum-t{font-size:17px;margin:8px 0 0}
+.bars{display:grid;gap:10px;margin-top:8px}
+.bar{display:grid;grid-template-columns:3em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--field);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--hot);border-radius:6px}
+.bar span:last-child{text-align:right;font:500 18px/1 var(--num);white-space:nowrap}
+.vs,.nx{list-style:none;margin:0;padding:0}
+.vs li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 8px;padding:9px 0;border-top:1px solid var(--line)}
+.vs .mk{font-weight:800;color:var(--hot);font-size:17px}
+.vs .missed .mk,.vs .missed b{color:var(--mute)}
+.vs .pt{font:500 18px/1 var(--num);color:var(--mute);margin-left:6px}
+.vs small,.nx span{display:block;color:var(--mute);font-size:14px}
+.nx li{padding:8px 0;border-top:1px solid var(--line)}
+
+/* week + plan */
+.seg{display:flex;gap:8px;margin:14px 0 4px}
+.seg button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line)}
+.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big-n{font:700 clamp(44px,13vw,60px)/1 var(--num)}.big-n small{font-size:24px;color:var(--mute);font-weight:500}
+.prog{height:10px;border-radius:5px;background:var(--field);overflow:hidden;margin-top:10px}.prog b{display:block;height:100%;background:var(--hot)}
+.days{list-style:none;margin:0;padding:0}
+.days li{padding:12px 0;border-top:1px solid var(--line)}
+.days .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.days button{color:var(--hot);font-weight:600;min-height:36px}
+.w8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.w8 div{padding:8px;border-radius:12px;background:var(--field);font-size:13px;color:var(--mute)}
+.w8 b{display:block;font:700 18px/1 var(--num);color:var(--ink)}
+.w8 .now{background:var(--hot);color:#fff}.w8 .now b{color:#fff}
+.w8 .past{opacity:.6}
+.plist{list-style:none;margin:8px 0 0;padding:0}
+.plist li{padding:10px 0;border-top:1px solid var(--line)}
+.plist .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pt{font:500 19px/1.3 var(--num);color:var(--mute);white-space:nowrap}
+.pv{color:var(--hot);font-weight:600;font-size:14px;min-height:36px}
+.planh{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.wt{display:flex;align-items:center;gap:10px;margin-top:10px}.wt input{width:110px;min-height:46px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:8px 12px;font-size:16px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{display:grid;place-items:center;min-height:62px;padding:6px 4px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.chip.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.pick label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-top:12px}
+.pick input{min-height:46px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:8px 12px;font-size:16px}
+.log{list-style:none;padding:0;margin:8px 0 0;font-size:15px}.log li{padding:6px 0}.log span{color:var(--mute);margin-right:6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:1;max-width:190px;min-height:48px;border-radius:14px;font-size:17px;font-weight:600;color:var(--mute)}
+.tabs .on{background:var(--ink);color:var(--bg)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 6px 4px 16px;font-size:15px;z-index:6;max-width:calc(100% - 28px);white-space:nowrap}
+#toast[hidden]{display:none}#toast button{min-height:40px;padding:0 12px;color:var(--hot);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div style="font:13px/1.5 system-ui,sans-serif;padding:8px 14px;background:#fff4d6;color:#5a4300;text-align:center">演示：记录只在这个标签页里，刷新就清空；“生成总结”返回固定的示例。 Demo: data lives in this tab only; the summary is a fixed example.</div>
+<main>
+  <div class="top"><b>训练台</b><span id="sync" role="status">连接中…</span></div>
+  <div id="view"><p class="empty">正在读取训练记录…</p></div>
+</main>
+<nav class="tabs" aria-label="视图"><button data-v="today">今天</button><button data-v="week">本周</button><button data-v="plan">计划</button></nav>
+<div id="toast" role="status" hidden><span></span><button type="button">撤销</button></div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('d')) { const RD = Date, off = new RD(q.get('d') + 'T18:00:00') - RD.now();
+    class FD extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + off); } static now() { return RD.now() + off; } }
+    window.Date = FD; }
+  const ld = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const now = new Date(), day = (now.getDay() + 6) % 7;
+  const lastMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day - 7);
+  const lastTue = new Date(lastMon.getFullYear(), lastMon.getMonth(), lastMon.getDate() + 1);
+  const deepFreeze = o => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
+  const store = new Map();
+  if (!q.get('empty')) store.set('plan/current', Object.assign({"version":2,"status":"draft","goal":"增肌塑形","split":"部位分化（胸三头 / 背二头 / 腿 / 肩核心）","startDate":"2026-12-07","profile":{"level":"有基础，知道各动作的重量","perWeek":4,"minutes":60,"injuries":"没有"},"how":"每组做到离力竭还剩 1–2 个。重量能做到区间上限（比如 8–12 的 12 个）的组数都做满了，下次加一档；没做满就同样重量多做 1 个。组间休息 1.5–2 分钟。","credits":"示范视频来自 wger.de（作者 Goulart，CC BY-SA 4.0），已剪成 10 秒内、去掉声音；腿屈伸和绳索卷腹是 free-exercise-db 的两张照片（公共领域）。","weeks":[{"n":1,"title":"定基准","goal":"每个动作用你现在的重量，做到离力竭还剩 2 个左右，把重量和每组次数写进描述区。第一次练之前量一次体重、腰围、上臂围、胸围，拍正面和侧面照片，第 8 周拿来对比。","check":"baseline"},{"n":2,"title":"加次数","goal":"重量不变，每个动作比第 1 周多做 1–2 个。","check":"reps"},{"n":3,"title":"做到上限","goal":"重量不变，尽量每组都做到区间上限（8–12 的做到 12）。","check":"top"},{"n":4,"title":"加重","goal":"做到上限的动作加一档重量，次数回到区间下限；没做到上限的继续加次数。","check":"load"},{"n":5,"title":"加组","goal":"每个动作多做 1 组，重量和次数守住第 4 周的水平。","check":"sets"},{"n":6,"title":"加次数","goal":"多出来的那组保留，重量不变，次数往上限推。","check":"reps"},{"n":7,"title":"再加重","goal":"做到上限的动作再加一档。这是 8 周里最重的一周。","check":"load"},{"n":8,"title":"减量和对比","goal":"每个动作只做一半的组数，重量不变，让身体缓一缓。周末再量体重、腰围、上臂围、胸围，拍同样角度的照片，和第 1 周比。","check":"deload"}],"days":[{"id":"A","short":"胸三头","name":"胸 + 三头","when":"建议周一","dow":1,"warmup":{"min":6,"met":3.5,"text":"跑步机或椭圆机 5 分钟，再用很轻的重量做 1 组器械平推"},"ex":[{"id":"chest-press","name":"器械平推","part":"胸","sets":4,"range":[8,12],"step":5,"tip":"推的时候呼气，肩膀不要往前耸","how":["调座椅，让把手对着胸口中部；后背和屁股贴紧","肩胛骨往后夹，推到手臂快伸直，手肘不锁死","用 2 秒慢慢放回，胸口有拉伸感再推"],"met":3.5,"minPerSet":3,"video":{"file":"chest-press.mp4","src":"videos/chest-press.mp4","source":"https://wger.de/en/exercise/1694/view/"}},{"id":"incline-cable-press","name":"上斜绳索推胸","part":"胸","sets":3,"range":[10,12],"step":2.5,"tip":"练上胸，比平推轻一些","how":["上斜凳调到 30 度左右，放在两个绳索中间，滑轮调到低位","握住把手躺好，从胸口两侧往斜上方推，最后两手靠近","慢慢放回到胸口两侧"],"met":3.5,"minPerSet":3,"video":{"file":"incline-cable-press.mp4","src":"videos/incline-cable-press.mp4","source":"https://wger.de/en/exercise/1660/view/"}},{"id":"cable-fly","name":"坐姿绳索夹胸","part":"胸","sets":3,"range":[12,15],"step":2.5,"tip":"手肘角度全程不变","how":["坐在两个绳索中间，把手调到肩膀高度，手肘微弯","像抱一棵大树，两手往身前合拢，挤一下胸","慢慢张开到胸口有拉伸感"],"met":3.5,"minPerSet":2.5,"video":{"file":"cable-fly.mp4","src":"videos/cable-fly.mp4","source":"https://wger.de/en/exercise/1922/view/"}},{"id":"rope-pushdown","name":"绳索下压","part":"手臂","sets":3,"range":[10,12],"step":2.5,"tip":"练三头（上臂后侧）","how":["绳索装绳子把手、调到高位，站直，上臂贴住身体","只动小臂往下压到手臂伸直，最后把绳子往两边分开一点","慢慢回到小臂和地面平行，上臂不动"],"met":3.5,"minPerSet":2.5,"video":{"file":"rope-pushdown.mp4","src":"videos/rope-pushdown.mp4","source":"https://wger.de/en/exercise/1900/view/"}},{"id":"overhead-cable-ext","name":"绳索过头臂屈伸","part":"手臂","sets":3,"range":[10,12],"step":2.5,"tip":"练三头长头，手肘别往外张","how":["绳索装绳子，背对绳索，双手把绳子举到头后","身体稍前倾，上臂贴着耳朵不动，小臂往前上方伸直","慢慢弯回去，上臂后侧有拉伸感"],"met":3.5,"minPerSet":2.5,"video":{"file":"overhead-cable-ext.mp4","src":"videos/overhead-cable-ext.mp4","source":"https://wger.de/en/exercise/1513/view/"}}]},{"id":"B","short":"背二头","name":"背 + 二头","when":"建议周二","dow":2,"warmup":{"min":6,"met":3.5,"text":"划船机慢划 5 分钟，再用很轻的重量做 1 组高位下拉"},"ex":[{"id":"lat-pulldown","name":"高位下拉","part":"背","sets":4,"range":[8,12],"step":5,"tip":"用背发力，不是用手臂拽","how":["调好大腿垫压住腿，双手比肩宽握横杆","挺胸，身体稍微后仰，手肘往下往后拉，杆拉到锁骨附近","慢慢放回到手臂伸直，背被拉开"],"met":3.5,"minPerSet":3,"video":{"file":"lat-pulldown.mp4","src":"videos/lat-pulldown.mp4","source":"https://wger.de/en/exercise/355/view/"}},{"id":"machine-row","name":"坐姿器械划船","part":"背","sets":4,"range":[10,12],"step":5,"tip":"胸口一直贴着垫子","how":["调座椅，胸口贴住胸垫，手刚好够到把手","手肘贴着身体往后拉，最后夹紧肩胛骨停 1 秒","慢慢送回去到手臂伸直"],"met":3.5,"minPerSet":3,"video":{"file":"machine-row.mp4","src":"videos/machine-row.mp4","source":"https://wger.de/en/exercise/1725/view/"}},{"id":"cable-row","name":"坐姿绳索划船","part":"背","sets":3,"range":[10,12],"step":5,"tip":"不靠后仰借力","how":["坐好，脚踩踏板，膝盖微弯，握住 V 形把手","挺胸坐直，把手拉到肚脐，夹紧后背","慢慢送回去，身体不要前后晃"],"met":3.5,"minPerSet":2.5,"video":{"file":"cable-row.mp4","src":"videos/cable-row.mp4","source":"https://wger.de/en/exercise/1117/view/"}},{"id":"cable-curl","name":"绳索弯举","part":"手臂","sets":3,"range":[10,12],"step":2.5,"tip":"身体不要晃，手肘不往前跑","how":["绳索调到低位装直杆，站直，手肘贴住身体两侧","只动小臂往上弯到最高，挤一下二头","慢慢放下到手臂快伸直"],"met":3.5,"minPerSet":2.5,"video":{"file":"cable-curl.mp4","src":"videos/cable-curl.mp4","source":"https://wger.de/en/exercise/95/view/"}},{"id":"cable-hammer-curl","name":"绳索锤式弯举","part":"手臂","sets":3,"range":[10,15],"step":2.5,"tip":"练二头和小臂外侧","how":["绳索调到低位装绳子，掌心相对握住","手肘贴身体，往上弯到绳子靠近肩膀","慢慢放下"],"met":3.5,"minPerSet":2.5,"video":{"file":"cable-hammer-curl.mp4","src":"videos/cable-hammer-curl.mp4","source":"https://wger.de/en/exercise/275/view/"}}]},{"id":"C","short":"腿","name":"腿","when":"建议周四","dow":4,"warmup":{"min":6,"met":3.5,"text":"单车 5 分钟，再用很轻的重量做 1 组倒蹬"},"ex":[{"id":"leg-press","name":"倒蹬","part":"腿","sets":4,"range":[8,12],"step":10,"tip":"膝盖和脚尖同一个方向","how":["坐好，后背贴紧靠背，双脚与肩同宽踩在踏板中间","松开保险，屈膝放下到大腿贴近胸口、屁股不离开坐垫","脚掌发力推回去，膝盖不锁死"],"met":5,"minPerSet":3,"video":{"file":"leg-press.mp4","src":"videos/leg-press.mp4","source":"https://wger.de/en/exercise/371/view/"}},{"id":"hack-squat","name":"哈克深蹲","part":"腿","sets":3,"range":[8,12],"step":5,"tip":"练大腿前侧","how":["肩膀顶住肩垫，后背贴紧，双脚与肩同宽","松开保险，蹲到大腿与踏板平行或更低","脚掌发力站起，膝盖不锁死"],"met":5,"minPerSet":3,"video":{"file":"hack-squat.mp4","src":"videos/hack-squat.mp4","source":"https://wger.de/en/exercise/1414/view/"}},{"id":"leg-extension","name":"腿屈伸","part":"腿","sets":3,"range":[12,15],"step":5,"tip":"示范是两张照片，没有视频","how":["调靠背，让膝盖对着机器的转轴，小腿垫压在脚踝上方","小腿往上踢到腿伸直，大腿前侧挤 1 秒","慢慢放下，不要让重量片砸下去"],"met":3.5,"minPerSet":2.5,"video":{"file":"leg-extension-photos.mp4","src":"videos/leg-extension-photos.mp4","source":"https://github.com/yuhonas/free-exercise-db"}},{"id":"seated-leg-curl","name":"坐姿腿弯举","part":"腿","sets":3,"range":[10,12],"step":5,"tip":"练大腿后侧","how":["调好靠背，膝盖对着转轴，大腿压垫压住大腿","小腿往下往后勾到最大","慢慢放回去"],"met":3.5,"minPerSet":2.5,"video":{"file":"seated-leg-curl.mp4","src":"videos/seated-leg-curl.mp4","source":"https://wger.de/en/exercise/366/view/"}},{"id":"hip-thrust","name":"臀推","part":"腿","sets":3,"range":[8,12],"step":10,"tip":"练臀，腰不要往上拱","how":["上背靠在凳子或机器靠垫上，杠或垫子放在髋部","屁股发力把髋往上顶到身体成一条直线，顶端夹紧 1 秒","慢慢放下到屁股快碰地"],"met":5,"minPerSet":3,"video":{"file":"hip-thrust.mp4","src":"videos/hip-thrust.mp4","source":"https://wger.de/en/exercise/294/view/"}},{"id":"standing-calf","name":"站姿提踵","part":"腿","sets":4,"range":[12,15],"step":5,"tip":"练小腿，慢一点比重一点有用","how":["前脚掌踩在台阶边缘，脚后跟悬空","脚后跟往上提到最高，停 1 秒","慢慢放下到小腿有拉伸感"],"met":3.5,"minPerSet":2,"video":{"file":"standing-calf.mp4","src":"videos/standing-calf.mp4","source":"https://wger.de/en/exercise/622/view/"}}]},{"id":"D","short":"肩核心","name":"肩 + 核心","when":"建议周五","dow":5,"warmup":{"min":6,"met":3.5,"text":"椭圆机 5 分钟，手臂绕环，再用很轻的重量做 1 组推肩"},"ex":[{"id":"machine-shoulder-press","name":"器械推肩","part":"肩","sets":4,"range":[8,12],"step":5,"tip":"腰不要离开靠背","how":["调座椅，让把手在肩膀高度，后背贴紧靠背","往上推到手臂快伸直，手肘不锁死","慢慢放回到把手和肩膀同高"],"met":3.5,"minPerSet":3,"video":{"file":"machine-shoulder-press.mp4","src":"videos/machine-shoulder-press.mp4","source":"https://wger.de/en/exercise/543/view/"}},{"id":"machine-lateral","name":"器械侧平举","part":"肩","sets":4,"range":[12,15],"step":2.5,"tip":"练肩膀侧面，肩宽看起来更宽","how":["调座椅，让肩膀对着机器转轴，手臂外侧贴住垫子","手臂往两侧抬到和肩膀同高","慢慢放下"],"met":3.5,"minPerSet":2.5,"video":{"file":"machine-lateral.mp4","src":"videos/machine-lateral.mp4","source":"https://wger.de/en/exercise/1744/view/"}},{"id":"rear-delt-fly","name":"反向飞鸟","part":"肩","sets":3,"range":[12,15],"step":2.5,"tip":"练肩膀后侧，体态更挺","how":["面朝蝴蝶机坐好，胸口贴垫，握住把手（把手调到最后面）","手臂往两侧往后打开到和身体成一条线","慢慢合回去"],"met":3.5,"minPerSet":2.5,"video":{"file":"rear-delt-fly.mp4","src":"videos/rear-delt-fly.mp4","source":"https://wger.de/en/exercise/1775/view/"}},{"id":"cable-front-raise","name":"绳索前平举","part":"肩","sets":3,"range":[10,15],"step":2.5,"tip":"前束平推时也在练，这里不用太重","how":["绳索调到低位，背对或侧对绳索站好，握住把手","手臂微弯往前抬到和肩膀同高","慢慢放下"],"met":3.5,"minPerSet":2.5,"video":{"file":"cable-front-raise.mp4","src":"videos/cable-front-raise.mp4","source":"https://wger.de/en/exercise/1731/view/"}},{"id":"cable-crunch","name":"绳索卷腹","part":"核心","sets":3,"range":[12,15],"step":5,"tip":"示范是两张照片，没有视频","how":["绳索装绳子调到高位，面对绳索跪下，双手把绳子放在头两侧","用腹肌把上身往下卷，手肘往膝盖靠","慢慢回到起始，屁股不动"],"met":2.8,"minPerSet":2,"video":{"file":"cable-crunch-photos.mp4","src":"videos/cable-crunch-photos.mp4","source":"https://github.com/yuhonas/free-exercise-db"}}]}],"log":[{"date":"2026-12-05","text":"示例计划：有基础、一周 4 次各 1 小时、增肌塑形、没有伤病。部位分化，全是健身房器械和绳索动作，每个动作带示范视频，8 周每周一个目标"}]}, { startDate: ld(lastMon) }));
+  if (!q.get('blank') && !q.get('empty')) {
+    const at = (d, h) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, 5).getTime();
+    store.set('workouts/' + ld(lastMon) + '_A', Object.assign({"dayId":"A","dayName":"胸 + 三头","text":"平推 60kg 10 10 9 8；上斜 20kg 12 12 11；夹胸 15kg 15 14 13；下压 25kg 12 12 11；过头臂屈伸没做，最后跑步机 15 分钟。右肩有点紧。","summaryOf":"平推 60kg 10 10 9 8；上斜 20kg 12 12 11；夹胸 15kg 15 14 13；下压 25kg 12 12 11；过头臂屈伸没做，最后跑步机 15 分钟。右肩有点紧。","summaryAt":1,"summary":{"items":[{"planId":"chest-press","name":"器械平推","part":"胸","sets":[{"kg":60,"reps":10},{"kg":60,"reps":10},{"kg":60,"reps":9},{"kg":60,"reps":8}],"note":"右肩有点紧"},{"planId":"incline-cable-press","name":"绳索上斜推","part":"胸","sets":[{"kg":20,"reps":12},{"kg":20,"reps":12},{"kg":20,"reps":11}],"note":""},{"planId":"cable-fly","name":"绳索夹胸","part":"胸","sets":[{"kg":15,"reps":15},{"kg":15,"reps":14},{"kg":15,"reps":13}],"note":""},{"planId":"rope-pushdown","name":"绳索下压","part":"手臂","sets":[{"kg":25,"reps":12},{"kg":25,"reps":12},{"kg":25,"reps":11}],"note":""}],"cardio":[{"name":"跑步机","min":15}],"feel":"右肩有点紧","summary":"胸和三头练了 4 个动作 14 组，过头臂屈伸没做。平推 60kg 是第一次记录，当作基准。"}}, { date: ld(lastMon), checkedInAt: at(lastMon, 18) }));
+    store.set('workouts/' + ld(lastTue) + '_B', Object.assign({"dayId":"B","dayName":"背 + 二头","text":"下拉 55kg 10 10 9 9，坐姿划船 50kg 4组12"}, { date: ld(lastTue), checkedInAt: at(lastTue, 18) }));
+  }
+  const ls = new Set();
+  const snapDoc = (p, d) => ({ id: p.split('/').pop(), exists: !!d, data: () => d ? deepFreeze(JSON.parse(JSON.stringify(d))) : undefined });
+  const fire = l => {
+    if (l.kind === 'doc') return l.cb(snapDoc(l.path, store.get(l.path)));
+    const n = l.path.split('/').length + 1;
+    let docs = [...store.entries()].filter(([p]) => p.startsWith(l.path + '/') && p.split('/').length === n).map(([p, d]) => snapDoc(p, d));
+    if (l.order) { const [f, dir] = l.order; docs.sort((a, b) => { const x = a.data()[f], y = b.data()[f]; return (x < y ? -1 : x > y ? 1 : 0) * (dir === 'desc' ? -1 : 1); }); }
+    l.cb({ docs, size: docs.length, empty: !docs.length });
+  };
+  const notify = () => ls.forEach(fire);
+  window.__store = store; window.__prompts = [];
+  const db = {
+    doc: path => ({ path,
+      set: async d => { await new Promise(r => setTimeout(r, 40)); store.set(path, JSON.parse(JSON.stringify(d))); setTimeout(notify, 0); },
+      delete: async () => { store.delete(path); setTimeout(notify, 0); },
+      onSnapshot: cb => { const l = { kind: 'doc', path, cb }; ls.add(l); setTimeout(() => fire(l), 30); return () => ls.delete(l); } }),
+    collection: path => { const s = { order: null }; const api = { orderBy: (f, d) => { s.order = [f, d]; return api; }, limit: () => api,
+      onSnapshot: cb => { const l = { kind: 'col', path, cb, order: s.order }; ls.add(l); setTimeout(() => fire(l), 30); return () => ls.delete(l); } }; return api; }
+  };
+  const sample = async () => { throw Object.assign(new Error('use json'), { code: 'bad' }); };
+  sample.json = async prompt => { window.__prompts.push(prompt); await new Promise(r => setTimeout(r, 700)); if (q.get('fail')) throw Object.assign(new Error('x'), { code: q.get('fail') }); return JSON.parse(JSON.stringify({"items":[{"planId":"chest-press","name":"平推","part":"胸","sets":[{"kg":60,"reps":11},{"kg":60,"reps":10},{"kg":60,"reps":10},{"kg":60,"reps":9}],"note":""},{"planId":"incline-cable-press","name":"上斜","part":"胸","sets":[{"kg":20,"reps":12},{"kg":20,"reps":12},{"kg":20,"reps":12}],"note":""},{"planId":"rope-pushdown","name":"下压","part":"手臂","sets":[{"kg":25,"reps":12},{"kg":25,"reps":11}],"note":"最后一组手肘有点酸"},{"planId":null,"name":"俯卧撑","part":"胸","sets":[{"kg":null,"reps":20},{"kg":null,"reps":18}],"note":""}],"cardio":[{"name":"单车","min":10}],"feel":"状态不错","summary":"练了胸和三头，4 个动作 11 组，夹胸和过头臂屈伸没做，加了两组俯卧撑。"})); };
+  window.claude = { use: async n => n === 'db' ? db : n === 'sample' && !q.get('nosample') ? sample : null };
+})();
+</script>
+<script type="module">
+import * as L from 'data:text/javascript;base64,Ly8g6K6t57uD5Y+wOiBldmVyeXRoaW5nIHRoZSBwYWdlIGNvbXB1dGVzLiBObyBET00gaGVyZSwgc28gbm9kZSBjYW4gdGVzdCBpdCAodGVzdC5tanMpLgovLwovLyBPbmUgY2hlY2staW4gcGVyIHRyYWluaW5nIGRheTogd29ya291dHMvPGRhdGU+XzxkYXlJZD4gPSB7ZGF0ZSwgd2VlaywgZGF5SWQsIGRheU5hbWUsIGNoZWNrZWRJbkF0LAovLyAgIHRleHQgKHdoYXQgdGhlIHVzZXIgd3JvdGUgYWJvdXQgdG9kYXkncyB0cmFpbmluZyksIHN1bW1hcnkgKENsYXVkZSdzIHJlYWRpbmcgb2YgdGhhdCB0ZXh0LCBjbGVhbmVkIGJ5IGNsZWFuU3VtbWFyeSl9LgovLyBDbGF1ZGUgb25seSByZWFkcyB0aGUgdGV4dDsgZXZlcnkgbnVtYmVyIHNob3duIChzZXRzIHBlciBib2R5IHBhcnQsIHByb2dyZXNzLCBuZXh0IHRhcmdldHMsCi8vIHRoZSB3ZWVrbHkgZ29hbCkgaXMgY29tcHV0ZWQgaGVyZSBmcm9tIHRoZSBjbGVhbmVkIHN1bW1hcnkuCgpjb25zdCBwYWQgPSBuID0+IFN0cmluZyhuKS5wYWRTdGFydCgyLCAnMCcpOwpjb25zdCBmaW4gPSB2ID0+IHYgIT09IG51bGwgJiYgdiAhPT0gJycgJiYgdiAhPT0gdW5kZWZpbmVkICYmIE51bWJlci5pc0Zpbml0ZSgrdik7CgovLyAtLS0tLS0tLS0tIGRhdGVzIC0tLS0tLS0tLS0KZXhwb3J0IGZ1bmN0aW9uIGxvY2FsRGF0ZShkID0gbmV3IERhdGUoKSkgewogIHJldHVybiBgJHtkLmdldEZ1bGxZZWFyKCl9LSR7cGFkKGQuZ2V0TW9udGgoKSArIDEpfS0ke3BhZChkLmdldERhdGUoKSl9YDsKfQpleHBvcnQgZnVuY3Rpb24gcGFyc2VEYXRlKHMpIHsKICBjb25zdCBbeSwgbSwgZF0gPSBTdHJpbmcocykuc3BsaXQoJy0nKS5tYXAoTnVtYmVyKTsKICByZXR1cm4gbmV3IERhdGUoeSwgbSAtIDEsIGQpOwp9CmV4cG9ydCBmdW5jdGlvbiBhZGREYXlzKGQsIG4pIHsKICBjb25zdCB4ID0gbmV3IERhdGUoZC5nZXRGdWxsWWVhcigpLCBkLmdldE1vbnRoKCksIGQuZ2V0RGF0ZSgpKTsKICB4LnNldERhdGUoeC5nZXREYXRlKCkgKyBuKTsKICByZXR1cm4geDsKfQovLyBJU08gd2VlayBrZXksIGUuZy4gIjIwMjYtVzQ5Ii4gV2Vla3Mgc3RhcnQgb24gTW9uZGF5LgpleHBvcnQgZnVuY3Rpb24gaXNvV2VlayhkID0gbmV3IERhdGUoKSkgewogIGNvbnN0IHQgPSBuZXcgRGF0ZShkLmdldEZ1bGxZZWFyKCksIGQuZ2V0TW9udGgoKSwgZC5nZXREYXRlKCkpOwogIHQuc2V0RGF0ZSh0LmdldERhdGUoKSAtICgodC5nZXREYXkoKSArIDYpICUgNykgKyAzKTsKICBjb25zdCB5ID0gdC5nZXRGdWxsWWVhcigpOwogIGNvbnN0IGphbjQgPSBuZXcgRGF0ZSh5LCAwLCA0KTsKICBjb25zdCB3ID0gMSArIE1hdGgucm91bmQoKCh0IC0gamFuNCkgLyA4NjRlNSAtIDMgKyAoKGphbjQuZ2V0RGF5KCkgKyA2KSAlIDcpKSAvIDcpOwogIHJldHVybiBgJHt5fS1XJHtwYWQodyl9YDsKfQpleHBvcnQgY29uc3QgbW9uZGF5T2YgPSBkID0+IGFkZERheXMoZCwgLSgoZC5nZXREYXkoKSArIDYpICUgNykpOwpleHBvcnQgY29uc3Qgc2hpZnREYXRlID0gKHMsIG4pID0+IGxvY2FsRGF0ZShhZGREYXlzKHBhcnNlRGF0ZShzKSwgbikpOwpleHBvcnQgY29uc3QgZGF5c0JldHdlZW4gPSAoYSwgYikgPT4gTWF0aC5yb3VuZCgocGFyc2VEYXRlKGIpIC0gcGFyc2VEYXRlKGEpKSAvIDg2NGU1KTsKCi8vIC0tLS0tLS0tLS0gc2NoZWR1bGU6IGEgZml4ZWQgd2VlayAtLS0tLS0tLS0tCi8vIEVhY2ggcGxhbiBkYXkgaGFzIGEgd2Vla2RheSBgZG93YCAoMSA9IE1vbmRheSAuLi4gNyA9IFN1bmRheSk6IEEgTW9uLCBCIFR1ZSwgQyBUaHUsIEQgRnJpLgovLyBUaGUgY2FsZW5kYXIgZGVjaWRlcyB3aGF0IGlzIGR1ZSwgbm90IHRoZSBsYXN0IGNoZWNrLWluOgovLyAgIC0gdG9kYXkncyBzZXNzaW9uIGlzIHRoZSBvbmUgc2V0IGZvciB0b2RheSdzIHdlZWtkYXk7Ci8vICAgLSBhIGRheSB0aGF0IHBhc3NlcyB3aXRob3V0IGEgY2hlY2staW4gaXMgbWlzc2VkLCBhbmQgdGhlIG5leHQgZGF5IHNob3dzIGl0cyBvd24gc2Vzc2lvbjsKLy8gICAtIGFmdGVyIGEgY2hlY2staW4gdGhlIHBhZ2UgbW92ZXMgb24gdG8gdGhlIG5leHQgc2Vzc2lvbjsKLy8gICAtIGEgc2Vzc2lvbiBhbHJlYWR5IGRvbmUgZWFybGllciBpbiB0aGUgc2FtZSB3ZWVrICh0cmFpbmVkIG9uIGEgcmVzdCBkYXkpIGlzIG5vdCBkdWUgYWdhaW4gdGhhdCB3ZWVrLgpleHBvcnQgZnVuY3Rpb24gcGxhblNlc3Npb25zKHBsYW4sIHNlc3Npb25zKSB7CiAgY29uc3QgaWRzID0gbmV3IFNldCgocGxhbj8uZGF5cyB8fCBbXSkubWFwKGQgPT4gZC5pZCkpOwogIHJldHVybiAoc2Vzc2lvbnMgfHwgW10pLmZpbHRlcihzID0+IGlkcy5oYXMocy5kYXlJZCkpCiAgICAuc29ydCgoYSwgYikgPT4gKGEuZGF0ZSA8IGIuZGF0ZSA/IC0xIDogYS5kYXRlID4gYi5kYXRlID8gMSA6IChhLmNoZWNrZWRJbkF0IHx8IDApIC0gKGIuY2hlY2tlZEluQXQgfHwgMCkpKTsKfQpjb25zdCBkb3dPZiA9IGRhdGUgPT4gKChwYXJzZURhdGUoZGF0ZSkuZ2V0RGF5KCkgKyA2KSAlIDcpICsgMTsKZXhwb3J0IGNvbnN0IGRheU9uRGF0ZSA9IChwbGFuLCBkYXRlKSA9PiAocGxhbj8uc3RhcnREYXRlICYmIGRhdGUgPCBwbGFuLnN0YXJ0RGF0ZSA/IG51bGwgOiAocGxhbj8uZGF5cyB8fCBbXSkuZmluZChkID0+IGQuZG93ID09PSBkb3dPZihkYXRlKSkgfHwgbnVsbCk7Ci8vIFdhcyB0aGlzIHNlc3Npb24gY2hlY2tlZCBpbiBiZXR3ZWVuIHRoZSBNb25kYXkgb2YgYGRhdGVgJ3Mgd2VlayBhbmQgYHVwVG9gIChpbmNsdXNpdmUpPwpmdW5jdGlvbiBkb25lVGhpc1dlZWsocGxhbiwgc2Vzc2lvbnMsIGRheUlkLCBkYXRlLCB1cFRvKSB7CiAgY29uc3QgbW9uID0gbG9jYWxEYXRlKG1vbmRheU9mKHBhcnNlRGF0ZShkYXRlKSkpOwogIHJldHVybiBwbGFuU2Vzc2lvbnMocGxhbiwgc2Vzc2lvbnMpLnNvbWUocyA9PiBzLmRheUlkID09PSBkYXlJZCAmJiBzLmRhdGUgPj0gbW9uICYmIHMuZGF0ZSA8PSB1cFRvKTsKfQovLyBUaGUgZmlyc3Qgc2Vzc2lvbiBhZnRlciBgZGF0ZWAgdGhhdCBpcyBzdGlsbCBvcGVuLgpleHBvcnQgZnVuY3Rpb24gbmV4dFNlc3Npb24ocGxhbiwgc2Vzc2lvbnMsIGRhdGUpIHsKICBmb3IgKGxldCBrID0gMTsgayA8PSAxNDsgaysrKSB7CiAgICBjb25zdCBkID0gc2hpZnREYXRlKGRhdGUsIGspLCBkYXkgPSBkYXlPbkRhdGUocGxhbiwgZCk7CiAgICBpZiAoZGF5ICYmICFkb25lVGhpc1dlZWsocGxhbiwgc2Vzc2lvbnMsIGRheS5pZCwgZCwgZGF0ZSkpIHJldHVybiB7IGRheUlkOiBkYXkuaWQsIGRhdGU6IGQgfTsKICB9CiAgcmV0dXJuIHsgZGF5SWQ6IHBsYW4/LmRheXM/LlswXT8uaWQsIGRhdGU6IHBsYW4/LnN0YXJ0RGF0ZSA+IGRhdGUgPyBwbGFuLnN0YXJ0RGF0ZSA6IHNoaWZ0RGF0ZShkYXRlLCAxKSB9Owp9Ci8vICAgY2hlY2tlZCBpbiDihpIge2NoZWNrZWRJbjogdHJ1ZSwgaWRzLCBuZXh0LCBuZXh0RGF0ZX0KLy8gICB0cmFpbiBkYXkgIOKGkiB7Y2hlY2tlZEluOiBmYWxzZSwgcmVzdDogZmFsc2UsIGRheUlkLCBuZXh0LCBuZXh0RGF0ZX0KLy8gICByZXN0IGRheSAgIOKGkiB7Y2hlY2tlZEluOiBmYWxzZSwgcmVzdDogdHJ1ZSwgZGF5SWQgKD0gdGhlIG5leHQgb3BlbiBzZXNzaW9uLCBmb3IgIuS7iuWkqeS5n+e7gyIpLCBuZXh0LCBuZXh0RGF0ZSwgZG9uZUVhcmx5fQpleHBvcnQgZnVuY3Rpb24gdG9kYXlQbGFuKHBsYW4sIHNlc3Npb25zLCB0b2RheSkgewogIGNvbnN0IG1pbmUgPSBwbGFuU2Vzc2lvbnMocGxhbiwgc2Vzc2lvbnMpLmZpbHRlcihzID0+IHMuZGF0ZSA9PT0gdG9kYXkpOwogIGNvbnN0IG54ID0gbmV4dFNlc3Npb24ocGxhbiwgc2Vzc2lvbnMsIHRvZGF5KTsKICBjb25zdCBiYXNlID0geyBuZXh0OiBueC5kYXlJZCwgbmV4dERhdGU6IG54LmRhdGUgfTsKICBpZiAobWluZS5sZW5ndGgpIHJldHVybiB7IGNoZWNrZWRJbjogdHJ1ZSwgaWRzOiBtaW5lLm1hcChzID0+IHMuZGF5SWQpLCAuLi5iYXNlIH07CiAgY29uc3QgZGF5ID0gZGF5T25EYXRlKHBsYW4sIHRvZGF5KTsKICBpZiAoZGF5ICYmICFkb25lVGhpc1dlZWsocGxhbiwgc2Vzc2lvbnMsIGRheS5pZCwgdG9kYXksIHNoaWZ0RGF0ZSh0b2RheSwgLTEpKSkgcmV0dXJuIHsgY2hlY2tlZEluOiBmYWxzZSwgcmVzdDogZmFsc2UsIGRheUlkOiBkYXkuaWQsIC4uLmJhc2UgfTsKICByZXR1cm4geyBjaGVja2VkSW46IGZhbHNlLCByZXN0OiB0cnVlLCBkYXlJZDogbnguZGF5SWQsIGRvbmVFYXJseTogZGF5ID8gZGF5LmlkIDogbnVsbCwgLi4uYmFzZSB9Owp9Ci8vIE1vbmRheSB0byBTdW5kYXkgb2YgdG9kYXkncyB3ZWVrLiBraW5kOiBkb25lIHwgbWlzc2VkIHwgcmVzdCB8IHRvZGF5IHwgcGxhbgpleHBvcnQgZnVuY3Rpb24gd2Vla0NhbGVuZGFyKHBsYW4sIHNlc3Npb25zLCB0b2RheSkgewogIGNvbnN0IG1vbiA9IGxvY2FsRGF0ZShtb25kYXlPZihwYXJzZURhdGUodG9kYXkpKSk7CiAgY29uc3QgdHAgPSB0b2RheVBsYW4ocGxhbiwgc2Vzc2lvbnMsIHRvZGF5KTsKICBjb25zdCBhbGwgPSBwbGFuU2Vzc2lvbnMocGxhbiwgc2Vzc2lvbnMpOwogIHJldHVybiBBcnJheS5mcm9tKHsgbGVuZ3RoOiA3IH0sIChfLCBrKSA9PiB7CiAgICBjb25zdCBkYXRlID0gc2hpZnREYXRlKG1vbiwgayksIGRheSA9IGRheU9uRGF0ZShwbGFuLCBkYXRlKTsKICAgIGNvbnN0IHNzID0gYWxsLmZpbHRlcihzID0+IHMuZGF0ZSA9PT0gZGF0ZSk7CiAgICBpZiAoZGF0ZSA8IHRvZGF5KSB7CiAgICAgIGlmIChzcy5sZW5ndGgpIHJldHVybiB7IGRhdGUsIGtpbmQ6ICdkb25lJywgaWRzOiBzcy5tYXAocyA9PiBzLmRheUlkKSB9OwogICAgICByZXR1cm4gZGF5ICYmICFkb25lVGhpc1dlZWsocGxhbiwgc2Vzc2lvbnMsIGRheS5pZCwgZGF0ZSwgZGF0ZSkgPyB7IGRhdGUsIGtpbmQ6ICdtaXNzZWQnLCBpZHM6IFtkYXkuaWRdIH0gOiB7IGRhdGUsIGtpbmQ6ICdyZXN0JywgaWRzOiBbXSB9OwogICAgfQogICAgaWYgKGRhdGUgPT09IHRvZGF5KSB7CiAgICAgIGlmICh0cC5jaGVja2VkSW4pIHJldHVybiB7IGRhdGUsIGtpbmQ6ICdkb25lJywgaWRzOiB0cC5pZHMgfTsKICAgICAgcmV0dXJuIHRwLnJlc3QgPyB7IGRhdGUsIGtpbmQ6ICdyZXN0JywgaWRzOiBbXSB9IDogeyBkYXRlLCBraW5kOiAndG9kYXknLCBpZHM6IFt0cC5kYXlJZF0gfTsKICAgIH0KICAgIHJldHVybiBkYXkgJiYgIWRvbmVUaGlzV2VlayhwbGFuLCBzZXNzaW9ucywgZGF5LmlkLCBkYXRlLCB0b2RheSkgPyB7IGRhdGUsIGtpbmQ6ICdwbGFuJywgaWRzOiBbZGF5LmlkXSB9IDogeyBkYXRlLCBraW5kOiAncmVzdCcsIGlkczogW10gfTsKICB9KTsKfQoKLy8gLS0tLS0tLS0tLSB0aGUgOCB3ZWVrcyAtLS0tLS0tLS0tCi8vIFdlZWsgMSBzdGFydHMgb24gcGxhbi5zdGFydERhdGUgKGEgTW9uZGF5KS4gMCA9IGJlZm9yZSBpdCBzdGFydHMsIDkrID0gYWZ0ZXIgdGhlIDggd2Vla3MuCmV4cG9ydCBmdW5jdGlvbiBwcm9ncmFtV2VlayhwbGFuLCBkYXRlKSB7CiAgaWYgKCFwbGFuPy5zdGFydERhdGUpIHJldHVybiBudWxsOwogIGNvbnN0IGQgPSBkYXlzQmV0d2VlbihwbGFuLnN0YXJ0RGF0ZSwgZGF0ZSk7CiAgcmV0dXJuIGQgPCAwID8gMCA6IE1hdGguZmxvb3IoZCAvIDcpICsgMTsKfQpleHBvcnQgY29uc3Qgd2Vla0luZm8gPSAocGxhbiwgbikgPT4gKHBsYW4/LndlZWtzIHx8IFtdKS5maW5kKHcgPT4gdy5uID09PSBuKSB8fCBudWxsOwovLyBXZWVrcyA14oCTNyBhZGQgYSBzZXQgdG8gZXZlcnkgZXhlcmNpc2U7IHdlZWsgOCBoYWx2ZXMgdGhlbS4KZXhwb3J0IGZ1bmN0aW9uIHNldHNGb3IoZXgsIG4pIHsKICBpZiAobiA+PSA1ICYmIG4gPD0gNykgcmV0dXJuIGV4LnNldHMgKyAxOwogIGlmIChuID09PSA4KSByZXR1cm4gTWF0aC5jZWlsKGV4LnNldHMgLyAyKTsKICByZXR1cm4gZXguc2V0czsKfQpleHBvcnQgY29uc3QgYWxsRXhlcmNpc2VzID0gcGxhbiA9PiAocGxhbj8uZGF5cyB8fCBbXSkuZmxhdE1hcChkID0+IGQuZXgubWFwKGUgPT4gKHsgLi4uZSwgZGF5SWQ6IGQuaWQgfSkpKTsKCi8vIC0tLS0tLS0tLS0gcmVhZGluZyB0aGUgZGVzY3JpcHRpb24gLS0tLS0tLS0tLQpleHBvcnQgY29uc3QgUEFSVFMgPSBbJ+iDuCcsICfog4wnLCAn6IW/JywgJ+iCqScsICfmiYvoh4InLCAn5qC45b+DJywgJ+acieawpycsICflhbbku5YnXTsKCi8vIFdoYXQgQ2xhdWRlIGlzIGFza2VkLiBJdCByZWFkczsgaXQgZG9lcyBub3QganVkZ2UgcHJvZ3Jlc3MgKGNvZGUgZG9lcyB0aGF0IGZyb20gdGhlIHJlc3VsdCkuCmV4cG9ydCBmdW5jdGlvbiBzdW1tYXJ5UHJvbXB0KHBsYW4sIGRheSwgdGV4dCkgewogIGNvbnN0IGxpc3QgPSBhbGxFeGVyY2lzZXMocGxhbikubWFwKGUgPT4gYCR7ZS5pZH0gfCAke2UubmFtZX0gfCAke2UucGFydH0ke2UuZGF5SWQgPT09IGRheT8uaWQgPyAnIHwg5LuK5aSp6K6h5YiS5YaFJyA6ICcnfWApLmpvaW4oJ1xuJyk7CiAgcmV0dXJuIGBZb3UgcmVhZCBhIGd5bS1nb2VyJ3Mgb3duIGRlc2NyaXB0aW9uIG9mIHRoZSB3b3Jrb3V0IGhlIGp1c3QgZGlkIChDaGluZXNlLCBvZnRlbiBzaG9ydCBhbmQgaW5mb3JtYWwsIG1heWJlIGZyb20gdm9pY2UgaW5wdXQpIGFuZCB0dXJuIGl0IGludG8gSlNPTi4gRG8gbm90IGFkZCBhbnl0aGluZyBoZSBkaWQgbm90IHNheS4KCkhpcyBwbGFuJ3MgZXhlcmNpc2VzIChpZCB8IG5hbWUgfCBib2R5IHBhcnQgfCBtYXJrZWQgaWYgcGxhbm5lZCB0b2RheSk6CiR7bGlzdH0KClJ1bGVzOgotIE9uZSBpdGVtIHBlciBleGVyY2lzZSBoZSBtZW50aW9ucy4gSWYgaXQgaXMgdGhlIHNhbWUgbW92ZW1lbnQgYXMgYSBwbGFuIGV4ZXJjaXNlIChvdGhlciBuYW1lcyBmb3IgaXQgY291bnQ6IOaOqOiDuCBvciDlmajmorDmjqjog7ggPSDlmajmorDlubPmjqgsIOS4i+aLiSA9IOmrmOS9jeS4i+aLiSwg5aS56IO4ID0g5Z2Q5ae/57uz57Si5aS56IO4LCDohb/kuL4gPSDlgJLouawsIOaPkOi4tSA9IOermeWnv+aPkOi4tSwgYW5kIHNvIG9uKSwgc2V0IHBsYW5JZCB0byB0aGF0IGlkIGFuZCBuYW1lIHRvIHRoZSBwbGFuIG5hbWUuIE90aGVyd2lzZSBwbGFuSWQgaXMgbnVsbCwgbmFtZSBpcyBoaXMgbmFtZSBmb3IgaXQsIGFuZCBwYXJ0IGlzIG9uZSBvZjogJHtQQVJUUy5qb2luKCcsICcpfS4KLSBzZXRzOiBvbmUgb2JqZWN0IHBlciBzZXQsIHsia2ciOiBudW1iZXIgb3IgbnVsbCwgInJlcHMiOiBudW1iZXIgb3IgbnVsbH0uICI2MGtnIDEwIDEwIDkiIGlzIHRocmVlIHNldHMgYXQgNjAga2cgb2YgMTAsIDEwIGFuZCA5LiAiNDBrZyAz57uEMTLkuKoiIGlzIHRocmVlIHNldHMgb2YgMTIgYXQgNDAga2cuICI0IOe7hCIgd2l0aCBubyByZXBzIGdpdmVzIGZvdXIgc2V0cyB3aXRoIHJlcHMgbnVsbC4gUG91bmRzOiBjb252ZXJ0IHRvIGtnICjDlyAwLjQ1MzYsIG9uZSBkZWNpbWFsKS4gSWYgaGUgZ2l2ZXMgYSB3ZWlnaHQgcGVyIHNpZGUgb3IgcGVyIGhhbmQsIGtlZXAgdGhlIG51bWJlciBhbmQgc2F5IHNvIGluIG5vdGUuCi0gY2FyZGlvOiB0cmVhZG1pbGwsIGJpa2UsIHJvd2luZywgc3RhaXJzIGFuZCBzaW1pbGFyIGdvIGhlcmUgYXMgeyJuYW1lIiwgIm1pbiJ9LCBub3QgaW4gaXRlbXMuCi0gbm90ZTogYW55dGhpbmcgaGUgc2F5cyBhYm91dCB0aGF0IGV4ZXJjaXNlIChwYWluLCB0b28gbGlnaHQsIGNoYW5nZWQgbWFjaGluZSksIGluIGhpcyB3b3JkcywgZWxzZSAiIi4KLSBmZWVsOiB3aGF0IGhlIHNheXMgYWJvdXQgaG93IGhlIGZlbHQgb3ZlcmFsbCAoc2xlZXAsIHRpcmVkLCBwYWluLCBnb29kKSwgaW4gaGlzIHdvcmRzLCBlbHNlICIiLgotIHN1bW1hcnk6IHR3byBvciB0aHJlZSBzaG9ydCwgcGxhaW4gQ2hpbmVzZSBzZW50ZW5jZXMgc2F5aW5nIHdoYXQgaGUgdHJhaW5lZCB0b2RheSBhbmQgYW55dGhpbmcgbm90YWJsZSBoZSBtZW50aW9uZWQuIE5vIHByYWlzZSwgbm8gYWR2aWNlLCBubyBudW1iZXJzIHRoYXQgaGUgZGlkIG5vdCBnaXZlLgoKQW5zd2VyIHdpdGggSlNPTiBvbmx5LCBpbiB0aGlzIHNoYXBlOgp7Iml0ZW1zIjpbeyJwbGFuSWQiOiJjaGVzdC1wcmVzcyIsIm5hbWUiOiLlmajmorDlubPmjqgiLCJwYXJ0Ijoi6IO4Iiwic2V0cyI6W3sia2ciOjYwLCJyZXBzIjoxMH1dLCJub3RlIjoiIn1dLCJjYXJkaW8iOlt7Im5hbWUiOiLot5HmraXmnLoiLCJtaW4iOjE1fV0sImZlZWwiOiIiLCJzdW1tYXJ5IjoiIn0KCkhpcyBkZXNjcmlwdGlvbjoKIiIiJHtTdHJpbmcodGV4dCB8fCAnJykuc2xpY2UoMCwgNDAwMCl9IiIiYDsKfQoKLy8gQ2xhdWRlJ3MgYW5zd2VyLCBjaGVja2VkIGFuZCBub3JtYWxpc2VkOyBhbnl0aGluZyBtYWxmb3JtZWQgaXMgZHJvcHBlZCByYXRoZXIgdGhhbiBndWVzc2VkLgpleHBvcnQgZnVuY3Rpb24gY2xlYW5TdW1tYXJ5KHJhdywgcGxhbikgewogIGNvbnN0IGV4ID0gbmV3IE1hcChhbGxFeGVyY2lzZXMocGxhbikubWFwKGUgPT4gW2UuaWQsIGVdKSk7CiAgY29uc3QgbnVtID0gdiA9PiAoZmluKHYpID8gTWF0aC5yb3VuZCgrdiAqIDEwKSAvIDEwIDogbnVsbCk7CiAgY29uc3Qgc3RyID0gdiA9PiAodHlwZW9mIHYgPT09ICdzdHJpbmcnID8gdi50cmltKCkuc2xpY2UoMCwgNDAwKSA6ICcnKTsKICBjb25zdCBpdGVtcyA9IChBcnJheS5pc0FycmF5KHJhdz8uaXRlbXMpID8gcmF3Lml0ZW1zIDogW10pLm1hcChpdCA9PiB7CiAgICBjb25zdCBwID0gZXguZ2V0KGl0Py5wbGFuSWQpIHx8IG51bGw7CiAgICBjb25zdCBzZXRzID0gKEFycmF5LmlzQXJyYXkoaXQ/LnNldHMpID8gaXQuc2V0cyA6IFtdKS5zbGljZSgwLCAyMCkKICAgICAgLm1hcChzID0+ICh7IGtnOiBudW0ocz8ua2cpLCByZXBzOiBudW0ocz8ucmVwcykgfSkpLmZpbHRlcihzID0+IHMua2cgIT0gbnVsbCB8fCBzLnJlcHMgIT0gbnVsbCk7CiAgICBjb25zdCBwYXJ0ID0gcCA/IHAucGFydCA6IFBBUlRTLmluY2x1ZGVzKGl0Py5wYXJ0KSA/IGl0LnBhcnQgOiAn5YW25LuWJzsKICAgIHJldHVybiB7IHBsYW5JZDogcCA/IHAuaWQgOiBudWxsLCBuYW1lOiBwID8gcC5uYW1lIDogc3RyKGl0Py5uYW1lKSB8fCAn5rKh5YaZ5ZCN5a2X55qE5Yqo5L2cJywgcGFydCwgc2V0cywgbm90ZTogc3RyKGl0Py5ub3RlKSB9OwogIH0pLmZpbHRlcihpdCA9PiBpdC5zZXRzLmxlbmd0aCB8fCBpdC5ub3RlIHx8IGl0LnBsYW5JZCk7CiAgY29uc3QgY2FyZGlvID0gKEFycmF5LmlzQXJyYXkocmF3Py5jYXJkaW8pID8gcmF3LmNhcmRpbyA6IFtdKS5tYXAoYyA9PiAoeyBuYW1lOiBzdHIoYz8ubmFtZSkgfHwgJ+acieawpycsIG1pbjogbnVtKGM/Lm1pbikgfSkpLmZpbHRlcihjID0+IGMubWluICE9IG51bGwpOwogIHJldHVybiB7IGl0ZW1zLCBjYXJkaW8sIGZlZWw6IHN0cihyYXc/LmZlZWwpLCBzdW1tYXJ5OiBzdHIocmF3Py5zdW1tYXJ5KSB9Owp9CgovLyAtLS0tLS0tLS0tIHJlY29yZHMgYW5kIHByb2dyZXNzIC0tLS0tLS0tLS0KLy8gRXZlcnkgbG9nZ2VkIHNldCBvZiBvbmUgZXhlcmNpc2UsIHBlciBzZXNzaW9uLCBvbGRlc3QgZmlyc3QsIGZyb20gc2Vzc2lvbnMgYmVmb3JlIGBiZWZvcmVEYXRlYC4KZXhwb3J0IGZ1bmN0aW9uIHJlY29yZHMoc2Vzc2lvbnMsIGV4SWQsIGJlZm9yZURhdGUgPSAnOTk5OS0xMi0zMScpIHsKICByZXR1cm4gKHNlc3Npb25zIHx8IFtdKS5maWx0ZXIocyA9PiBzLmRhdGUgPCBiZWZvcmVEYXRlICYmIHMuc3VtbWFyeSkKICAgIC5zb3J0KChhLCBiKSA9PiAoYS5kYXRlIDwgYi5kYXRlID8gLTEgOiBhLmRhdGUgPiBiLmRhdGUgPyAxIDogMCkpCiAgICAubWFwKHMgPT4gKHsgZGF0ZTogcy5kYXRlLCBzZXRzOiBzLnN1bW1hcnkuaXRlbXMuZmlsdGVyKGkgPT4gaS5wbGFuSWQgPT09IGV4SWQpLmZsYXRNYXAoaSA9PiBpLnNldHMpIH0pKQogICAgLmZpbHRlcihyID0+IHIuc2V0cy5sZW5ndGgpOwp9CmV4cG9ydCBjb25zdCBsYXN0UmVjb3JkID0gKHNlc3Npb25zLCBleElkLCBiZWZvcmVEYXRlKSA9PiByZWNvcmRzKHNlc3Npb25zLCBleElkLCBiZWZvcmVEYXRlKS5hdCgtMSkgfHwgbnVsbDsKCi8vIFRoZSB3b3JraW5nIHdlaWdodCBvZiBhIHNldCBsaXN0OiB0aGUgaGVhdmllc3Qgd2VpZ2h0IHVzZWQgZm9yIGF0IGxlYXN0IG9uZSBzZXQuCmV4cG9ydCBmdW5jdGlvbiB3b3JrS2coc2V0cykgewogIGNvbnN0IGtncyA9IChzZXRzIHx8IFtdKS5tYXAocyA9PiBzLmtnKS5maWx0ZXIoZmluKS5tYXAoTnVtYmVyKTsKICByZXR1cm4ga2dzLmxlbmd0aCA/IE1hdGgubWF4KC4uLmtncykgOiBudWxsOwp9Ci8vIEJlc3Qgc2V0OiBoZWF2aWVzdCwgdGhlbiBtb3N0IHJlcHMuCmV4cG9ydCBmdW5jdGlvbiBiZXN0U2V0KHNldHMpIHsKICByZXR1cm4gKHNldHMgfHwgW10pLmZpbHRlcihzID0+IGZpbihzLnJlcHMpIHx8IGZpbihzLmtnKSkKICAgIC5zb3J0KChhLCBiKSA9PiAoK2Iua2cgfHwgMCkgLSAoK2Eua2cgfHwgMCkgfHwgKCtiLnJlcHMgfHwgMCkgLSAoK2EucmVwcyB8fCAwKSlbMF0gfHwgbnVsbDsKfQpleHBvcnQgY29uc3QgZm10U2V0ID0gcyA9PiAocyA/IGAke2ZpbihzLmtnKSA/IGAkeytzLmtnfWtnYCA6ICcnfSR7ZmluKHMua2cpICYmIGZpbihzLnJlcHMpID8gJyDDlyAnIDogJyd9JHtmaW4ocy5yZXBzKSA/IGAkeytzLnJlcHN9YCA6ICcnfWAgfHwgJ+KAlCcgOiAn4oCUJyk7CmV4cG9ydCBjb25zdCBmbXRTZXRzID0gc2V0cyA9PiB7CiAgY29uc3Qga2cgPSB3b3JrS2coc2V0cyk7CiAgY29uc3Qgc2FtZSA9IGtnICE9IG51bGwgJiYgc2V0cy5ldmVyeShzID0+IHMua2cgPT09IGtnKTsKICByZXR1cm4gc2FtZSA/IGAke2tnfWtnIMOXICR7c2V0cy5tYXAocyA9PiAoZmluKHMucmVwcykgPyArcy5yZXBzIDogJz8nKSkuam9pbignIC8gJyl9YCA6IHNldHMubWFwKGZtdFNldCkuam9pbign77yMJyk7Cn07CgovLyBEb3VibGUgcHJvZ3Jlc3Npb246IGFsbCBzZXRzIGF0IHRoZSB0b3Agb2YgdGhlIHJhbmdlIOKGkiBhZGQgYSBzdGVwIG9mIHdlaWdodCwgcmVwcyBiYWNrIHRvIHRoZSBib3R0b207Ci8vIG90aGVyd2lzZSB0aGUgc2FtZSB3ZWlnaHQgYW5kIG9uZSBtb3JlIHJlcCBvbiB0aGUgd2Vha2VzdCBzZXQuCi8vIEhvdyBtYW55IHNldHMgYW5kIGhvdyBtYW55IHJlcHMgaW4gdG90YWwuIEEgc2V0IHdpdGggbm8gcmVwIGNvdW50IHN0aWxsIGNvdW50cyBhcyBhIHNldC4KZXhwb3J0IGZ1bmN0aW9uIHRhbGx5KHNldHMpIHsKICBjb25zdCBsaXN0ID0gc2V0cyB8fCBbXTsKICByZXR1cm4geyBzZXRzOiBsaXN0Lmxlbmd0aCwgcmVwczogbGlzdC5yZWR1Y2UoKGEsIHgpID0+IGEgKyAoZmluKHgucmVwcykgPyAreC5yZXBzIDogMCksIDApLCB1bmtub3duOiBsaXN0LnNvbWUoeCA9PiAhZmluKHgucmVwcykpLCBrZzogd29ya0tnKGxpc3QpIH07Cn0KZXhwb3J0IGNvbnN0IGZtdFRhbGx5ID0gdCA9PiBgJHt0LnNldHN9IOe7hCDCtyDlhbEgJHt0LnJlcHN9JHt0LnVua25vd24gPyAnKycgOiAnJ30g5qyhYDsKLy8gRXZlcnkgcGxhbiBleGVyY2lzZSB0aGlzIHdlZWs6IHNldHMgZG9uZSBhZ2FpbnN0IHRoZSB3ZWVrJ3MgdGFyZ2V0LCB0b3RhbCByZXBzLiBQbHVzIHdoYXQgd2FzIGRvbmUgb3V0c2lkZSB0aGUgcGxhbi4KZXhwb3J0IGZ1bmN0aW9uIHdlZWtCeUV4ZXJjaXNlKHBsYW4sIHNlc3Npb25zLCBtb24pIHsKICBjb25zdCBzdW4gPSBzaGlmdERhdGUobW9uLCA2KSwgbiA9IE1hdGgubWF4KDEsIE1hdGgubWluKDgsIHByb2dyYW1XZWVrKHBsYW4sIG1vbikgfHwgMSkpOwogIGNvbnN0IGl0ZW1zID0gKHNlc3Npb25zIHx8IFtdKS5maWx0ZXIocyA9PiBzLmRhdGUgPj0gbW9uICYmIHMuZGF0ZSA8PSBzdW4gJiYgcy5zdW1tYXJ5KS5mbGF0TWFwKHMgPT4gcy5zdW1tYXJ5Lml0ZW1zKTsKICBjb25zdCBpZHMgPSBuZXcgU2V0KGFsbEV4ZXJjaXNlcyhwbGFuKS5tYXAoZSA9PiBlLmlkKSk7CiAgY29uc3Qgcm93cyA9IGFsbEV4ZXJjaXNlcyhwbGFuKS5tYXAoZSA9PiB7CiAgICBjb25zdCBzZXRzID0gaXRlbXMuZmlsdGVyKGkgPT4gaS5wbGFuSWQgPT09IGUuaWQpLmZsYXRNYXAoaSA9PiBpLnNldHMpOwogICAgcmV0dXJuIHsgaWQ6IGUuaWQsIG5hbWU6IGUubmFtZSwgZGF5SWQ6IGUuZGF5SWQsIHBhcnQ6IGUucGFydCwgdGFyZ2V0OiBzZXRzRm9yKGUsIG4pLCBzZXRzTGlzdDogc2V0cywgLi4udGFsbHkoc2V0cykgfTsKICB9KTsKICBjb25zdCBieU5hbWUgPSBuZXcgTWFwKCk7CiAgZm9yIChjb25zdCBpIG9mIGl0ZW1zLmZpbHRlcihpID0+ICFpZHMuaGFzKGkucGxhbklkKSkpIHsKICAgIGNvbnN0IGsgPSBpLm5hbWUsIGcgPSBieU5hbWUuZ2V0KGspIHx8IHsgbmFtZTogaS5uYW1lLCBwYXJ0OiBpLnBhcnQsIHNldHNMaXN0OiBbXSB9OwogICAgZy5zZXRzTGlzdC5wdXNoKC4uLmkuc2V0cyk7IGJ5TmFtZS5zZXQoaywgZyk7CiAgfQogIGNvbnN0IGV4dHJhID0gWy4uLmJ5TmFtZS52YWx1ZXMoKV0ubWFwKGcgPT4gKHsgLi4uZywgLi4udGFsbHkoZy5zZXRzTGlzdCkgfSkpOwogIHJldHVybiB7IHJvd3MsIGV4dHJhIH07Cn0KZXhwb3J0IGZ1bmN0aW9uIG5leHRUYXJnZXQoZXgsIGxhc3QsIG4gPSAxKSB7CiAgY29uc3QgW2xvLCBoaV0gPSBleC5yYW5nZSB8fCBbOCwgMTJdLCB3YW50ID0gc2V0c0ZvcihleCwgbik7CiAgaWYgKCFsYXN0IHx8ICFsYXN0LnNldHMubGVuZ3RoKSByZXR1cm4geyBraW5kOiAnZmlyc3QnLCB0ZXh0OiBg55So5L2g5bmz5pe255qE6YeN6YeP77yM5q+P57uE5YGaICR7bG994oCTJHtoaX0g5Liq77yM56a75Yqb56ut55WZIDIg5LiqYCB9OwogIGNvbnN0IGtnID0gd29ya0tnKGxhc3Quc2V0cyk7CiAgY29uc3QgYXQgPSBrZyA9PSBudWxsID8gbGFzdC5zZXRzIDogbGFzdC5zZXRzLmZpbHRlcihzID0+IHMua2cgPT09IGtnKTsKICBjb25zdCByZXBzID0gYXQubWFwKHMgPT4gK3MucmVwcykuZmlsdGVyKE51bWJlci5pc0Zpbml0ZSk7CiAgaWYgKCFyZXBzLmxlbmd0aCkgcmV0dXJuIHsga2luZDogJ3NhbWUnLCBrZywgdGV4dDogYCR7a2d9a2fvvIzmr4/nu4TlgZogJHtsb33igJMke2hpfSDkuKpgIH07CiAgY29uc3QgbG93ID0gTWF0aC5taW4oLi4ucmVwcyk7CiAgaWYgKGtnICE9IG51bGwgJiYgYXQubGVuZ3RoID49IE1hdGgubWluKHdhbnQsIGV4LnNldHMpICYmIGxvdyA+PSBoaSkgewogICAgY29uc3QgdXAgPSBNYXRoLnJvdW5kKChrZyArIChleC5zdGVwIHx8IDIuNSkpICogMTApIC8gMTA7CiAgICByZXR1cm4geyBraW5kOiAnbG9hZCcsIGtnOiB1cCwgcmVwczogbG8sIHRleHQ6IGAke3VwfWtnIMOXICR7bG9977yI5LiK5qyh5q+P57uE6YO95YGa5YiwICR7aGl977yM5Yqg5LiA5qGj77yJYCB9OwogIH0KICBjb25zdCByID0gTWF0aC5taW4oaGksIGxvdyArIDEpOwogIHJldHVybiB7IGtpbmQ6ICdyZXBzJywga2csIHJlcHM6IHIsIHRleHQ6IGAke2tnICE9IG51bGwgPyBgJHtrZ31rZ2AgOiAn5ZCM5qC36YeN6YePJ30gw5cgJHtyfe+8iOS4iuasoeacgOWwkeS4gOe7hCAke2xvd30g5Liq77yM5q+P57uE5aSaIDEg5Liq77yJYCB9Owp9CgovLyBIb3cgb25lIGV4ZXJjaXNlIHdlbnQgY29tcGFyZWQgd2l0aCBpdHMgbGFzdCByZWNvcmQuCmV4cG9ydCBmdW5jdGlvbiBjb21wYXJlKHNldHMsIGxhc3QpIHsKICBpZiAoIXNldHMubGVuZ3RoKSByZXR1cm4geyBraW5kOiAnbm9uZScsIHRleHQ6ICcnIH07CiAgaWYgKCFsYXN0KSByZXR1cm4geyBraW5kOiAnZmlyc3QnLCB0ZXh0OiAn56ys5LiA5qyh6K6w5b2V77yM6L+Z5bCx5piv5Z+65YeGJyB9OwogIGNvbnN0IGEgPSB3b3JrS2coc2V0cyksIGIgPSB3b3JrS2cobGFzdC5zZXRzKTsKICBpZiAoYSAhPSBudWxsICYmIGIgIT0gbnVsbCAmJiBhID4gYikgcmV0dXJuIHsga2luZDogJ3VwJywgdGV4dDogYOWKoOmHjeS6hu+8miR7Yn0g4oaSICR7YX1rZ2AgfTsKICBpZiAoYSAhPSBudWxsICYmIGIgIT0gbnVsbCAmJiBhIDwgYikgcmV0dXJuIHsga2luZDogJ2Rvd24nLCB0ZXh0OiBg5q+U5LiK5qyh6L2777yaJHtifSDihpIgJHthfWtnYCB9OwogIGNvbnN0IHJhID0gc2V0cy5maWx0ZXIocyA9PiBzLmtnID09PSBhKS5yZWR1Y2UoKG4sIHMpID0+IG4gKyAoK3MucmVwcyB8fCAwKSwgMCk7CiAgY29uc3QgcmIgPSBsYXN0LnNldHMuZmlsdGVyKHMgPT4gcy5rZyA9PT0gYikucmVkdWNlKChuLCBzKSA9PiBuICsgKCtzLnJlcHMgfHwgMCksIDApOwogIGlmIChyYSA+IHJiKSByZXR1cm4geyBraW5kOiAndXAnLCB0ZXh0OiBg5ZCM5qC36YeN6YeP5aSa5YGa5LqGICR7cmEgLSByYn0g5LiqYCB9OwogIGlmIChyYSA8IHJiKSByZXR1cm4geyBraW5kOiAnZG93bicsIHRleHQ6IGDlkIzmoLfph43ph4/lsJHkuoYgJHtyYiAtIHJhfSDkuKpgIH07CiAgcmV0dXJuIHsga2luZDogJ3NhbWUnLCB0ZXh0OiAn5ZKM5LiK5qyh5LiA5qC3JyB9Owp9CgovLyBPbmUgZGF5OiB3aGF0IHdhcyBkb25lIGFnYWluc3QgdGhlIHBsYW4sIHNldHMgcGVyIGJvZHkgcGFydCwgd2hhdCBjaGFuZ2VkLgpleHBvcnQgZnVuY3Rpb24gYW5hbHl6ZURheShwbGFuLCBzZXNzaW9uLCBzZXNzaW9ucykgewogIGNvbnN0IGRheSA9IChwbGFuPy5kYXlzIHx8IFtdKS5maW5kKGQgPT4gZC5pZCA9PT0gc2Vzc2lvbi5kYXlJZCk7CiAgY29uc3QgbiA9IHByb2dyYW1XZWVrKHBsYW4sIHNlc3Npb24uZGF0ZSkgfHwgMTsKICBjb25zdCBzbSA9IHNlc3Npb24uc3VtbWFyeSB8fCB7IGl0ZW1zOiBbXSwgY2FyZGlvOiBbXSB9OwogIGNvbnN0IGJ5UGFydCA9IE9iamVjdC5mcm9tRW50cmllcyhQQVJUUy5tYXAocCA9PiBbcCwgMF0pKTsKICBmb3IgKGNvbnN0IGl0IG9mIHNtLml0ZW1zKSBieVBhcnRbaXQucGFydF0gPSAoYnlQYXJ0W2l0LnBhcnRdIHx8IDApICsgaXQuc2V0cy5sZW5ndGg7CiAgY29uc3QgY2FyZGlvTWluID0gc20uY2FyZGlvLnJlZHVjZSgoYSwgYykgPT4gYSArICgrYy5taW4gfHwgMCksIDApOwogIGlmIChjYXJkaW9NaW4pIGJ5UGFydFsn5pyJ5rCnJ10gPSBjYXJkaW9NaW47CiAgY29uc3QgcGxhbm5lZCA9IChkYXk/LmV4IHx8IFtdKS5tYXAoZSA9PiB7CiAgICBjb25zdCBzZXRzID0gc20uaXRlbXMuZmlsdGVyKGkgPT4gaS5wbGFuSWQgPT09IGUuaWQpLmZsYXRNYXAoaSA9PiBpLnNldHMpOwogICAgY29uc3QgdGFyZ2V0ID0gc2V0c0ZvcihlLCBuKSwgbGFzdCA9IGxhc3RSZWNvcmQoc2Vzc2lvbnMsIGUuaWQsIHNlc3Npb24uZGF0ZSk7CiAgICByZXR1cm4geyBpZDogZS5pZCwgbmFtZTogZS5uYW1lLCB0YXJnZXQsIHNldHMsIHRhbGx5OiB0YWxseShzZXRzKSwgc3RhdHVzOiAhc2V0cy5sZW5ndGggPyAnbWlzc2VkJyA6IHNldHMubGVuZ3RoID49IHRhcmdldCA/ICdkb25lJyA6ICdwYXJ0aWFsJywgY2hhbmdlOiBjb21wYXJlKHNldHMsIGxhc3QpLCBuZXh0OiBuZXh0VGFyZ2V0KGUsIHNldHMubGVuZ3RoID8geyBzZXRzIH0gOiBsYXN0LCBuICsgMSkgfTsKICB9KTsKICBjb25zdCBkYXlJZHMgPSBuZXcgU2V0KChkYXk/LmV4IHx8IFtdKS5tYXAoZSA9PiBlLmlkKSk7CiAgY29uc3QgZXh0cmEgPSBzbS5pdGVtcy5maWx0ZXIoaSA9PiAhZGF5SWRzLmhhcyhpLnBsYW5JZCkpLm1hcChpID0+ICh7IC4uLmksIHRhbGx5OiB0YWxseShpLnNldHMpIH0pKTsKICByZXR1cm4geyB3ZWVrOiBuLCBieVBhcnQsIGNhcmRpb01pbiwgcGxhbm5lZCwgZXh0cmEsIHNldHNUb3RhbDogc20uaXRlbXMucmVkdWNlKChhLCBpKSA9PiBhICsgaS5zZXRzLmxlbmd0aCwgMCkgfTsKfQoKLy8gVGhlIHdlZWsncyBnb2FsLCBtZWFzdXJlZC4gbW9uID0gdGhhdCB3ZWVrJ3MgTW9uZGF5IChZWVlZLU1NLUREKS4KZXhwb3J0IGZ1bmN0aW9uIHdlZWtQcm9ncmVzcyhwbGFuLCBzZXNzaW9ucywgbW9uKSB7CiAgY29uc3Qgc3VuID0gc2hpZnREYXRlKG1vbiwgNiksIG4gPSBwcm9ncmFtV2VlayhwbGFuLCBtb24pOwogIGNvbnN0IGluV2VlayA9IChzZXNzaW9ucyB8fCBbXSkuZmlsdGVyKHMgPT4gcy5kYXRlID49IG1vbiAmJiBzLmRhdGUgPD0gc3VuKTsKICBjb25zdCBwZXJXZWVrID0gcGxhbj8ucHJvZmlsZT8ucGVyV2VlayB8fCBwbGFuPy5kYXlzPy5sZW5ndGggfHwgNDsKICBjb25zdCBjaGVja2lucyA9IHBsYW5TZXNzaW9ucyhwbGFuLCBpbldlZWspLmxlbmd0aDsKICBjb25zdCBieVBhcnQgPSBPYmplY3QuZnJvbUVudHJpZXMoUEFSVFMubWFwKHAgPT4gW3AsIDBdKSk7CiAgZm9yIChjb25zdCBzIG9mIGluV2VlaykgZm9yIChjb25zdCBpdCBvZiBzLnN1bW1hcnk/Lml0ZW1zIHx8IFtdKSBieVBhcnRbaXQucGFydF0gKz0gaXQuc2V0cy5sZW5ndGg7CiAgY29uc3QgZXhzID0gYWxsRXhlcmNpc2VzKHBsYW4pOwogIGNvbnN0IHRoaXNXZWVrID0gaWQgPT4gaW5XZWVrLmZpbHRlcihzID0+IHMuc3VtbWFyeSkuZmxhdE1hcChzID0+IHMuc3VtbWFyeS5pdGVtcy5maWx0ZXIoaSA9PiBpLnBsYW5JZCA9PT0gaWQpLmZsYXRNYXAoaSA9PiBpLnNldHMpKTsKICBjb25zdCBiZWZvcmUgPSBpZCA9PiBsYXN0UmVjb3JkKHNlc3Npb25zLCBpZCwgbW9uKTsKICBjb25zdCB3ID0gd2Vla0luZm8ocGxhbiwgbik7CiAgbGV0IGhpdCA9IDAsIGxhYmVsID0gJyc7CiAgZm9yIChjb25zdCBlIG9mIGV4cykgewogICAgY29uc3Qgc2V0cyA9IHRoaXNXZWVrKGUuaWQpLCBwcmV2ID0gYmVmb3JlKGUuaWQpLCBbLCBoaV0gPSBlLnJhbmdlIHx8IFs4LCAxMl07CiAgICBjb25zdCBrZyA9IHdvcmtLZyhzZXRzKSwgYXQgPSBzZXRzLmZpbHRlcihzID0+IHMua2cgPT09IGtnKTsKICAgIHN3aXRjaCAodz8uY2hlY2spIHsKICAgICAgY2FzZSAnYmFzZWxpbmUnOiBpZiAoc2V0cy5sZW5ndGggfHwgcHJldikgaGl0Kys7IGxhYmVsID0gJ+W3suiusOS4i+WfuuWHhueahOWKqOS9nCc7IGJyZWFrOwogICAgICBjYXNlICdyZXBzJzogaWYgKHNldHMubGVuZ3RoICYmIHByZXYgJiYgY29tcGFyZShzZXRzLCBwcmV2KS5raW5kID09PSAndXAnKSBoaXQrKzsgbGFiZWwgPSAn5q+U5LiK5qyh5aSa5YGa5LqG5qyh5pWw77yI5oiW5Yqg5LqG6YeN77yJ55qE5Yqo5L2cJzsgYnJlYWs7CiAgICAgIGNhc2UgJ3RvcCc6IGlmIChhdC5sZW5ndGggJiYgYXQuZXZlcnkocyA9PiArcy5yZXBzID49IGhpKSkgaGl0Kys7IGxhYmVsID0gJ+avj+e7hOmDveWBmuWIsOWMuumXtOS4iumZkOeahOWKqOS9nCc7IGJyZWFrOwogICAgICBjYXNlICdsb2FkJzogaWYgKGtnICE9IG51bGwgJiYgcHJldiAmJiB3b3JrS2cocHJldi5zZXRzKSAhPSBudWxsICYmIGtnID4gd29ya0tnKHByZXYuc2V0cykpIGhpdCsrOyBsYWJlbCA9ICfliqDkuobph43ph4/nmoTliqjkvZwnOyBicmVhazsKICAgICAgY2FzZSAnc2V0cyc6IGlmIChzZXRzLmxlbmd0aCA+PSBzZXRzRm9yKGUsIG4pKSBoaXQrKzsgbGFiZWwgPSBg5YGa5ruhICR7bn0g5ZGo57uE5pWw77yI5q+P5Liq5Yqo5L2c5aSaIDEg57uE77yJ55qE5Yqo5L2cYDsgYnJlYWs7CiAgICAgIGNhc2UgJ2RlbG9hZCc6IGlmIChzZXRzLmxlbmd0aCAmJiBzZXRzLmxlbmd0aCA8PSBzZXRzRm9yKGUsIDgpKSBoaXQrKzsgbGFiZWwgPSAn5oyJ5LiA5Y2K57uE5pWw5YGa5LqG55qE5Yqo5L2cJzsgYnJlYWs7CiAgICB9CiAgfQogIHJldHVybiB7IG4sIHdlZWs6IHcsIGNoZWNraW5zLCBwZXJXZWVrLCBieVBhcnQsIGhpdCwgdG90YWw6IGV4cy5sZW5ndGgsIGxhYmVsLCBzZXNzaW9uczogaW5XZWVrIH07Cn0KCi8vIC0tLS0tLS0tLS0gY2Fsb3JpZXMgKHJvdWdoKSAtLS0tLS0tLS0tCi8vIGtjYWwg4omIIE1FVCDDlyBrZyDDlyBob3VycywgTUVUIGZyb20gdGhlIDIwMjQgQWR1bHQgQ29tcGVuZGl1bSAocmVzaXN0YW5jZSB0cmFpbmluZyAzLjXigJM1LjApLgpleHBvcnQgY29uc3QgREVGQVVMVF9LRyA9IDcwOwpleHBvcnQgY29uc3Qga2NhbCA9IChtZXRNaW4sIGtnKSA9PiBNYXRoLnJvdW5kKChtZXRNaW4gKiAoa2cgfHwgREVGQVVMVF9LRykpIC8gNjApOwpleHBvcnQgZnVuY3Rpb24gZGF5TG9hZChkYXksIG4gPSAxKSB7CiAgY29uc3QgdyA9IGRheS53YXJtdXAgfHwgeyBtaW46IDYsIG1ldDogMy41IH07CiAgbGV0IG1pbiA9IHcubWluLCBtZXRNaW4gPSB3Lm1pbiAqIHcubWV0OwogIGZvciAoY29uc3QgZSBvZiBkYXkuZXggfHwgW10pIHsgY29uc3QgbSA9IChlLm1pblBlclNldCB8fCAzKSAqIHNldHNGb3IoZSwgbik7IG1pbiArPSBtOyBtZXRNaW4gKz0gbSAqIChlLm1ldCB8fCAzLjUpOyB9CiAgcmV0dXJuIHsgbWluOiBNYXRoLnJvdW5kKG1pbiksIG1ldE1pbiB9Owp9Cg==';
+{
+const $ = s => document.querySelector(s);
+const view = $('#view');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => (Number.isFinite(+v) && v !== null && v !== '' ? +v : null);
+const CHECK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 21l8 8 15-17"/></svg>';
+const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const S = { db: null, sample: null, dict: null, listening: false, plan: null, sessions: [], profile: null, cur: null, inited: false, view: 'today', weekSel: 'this', more: false, pickDay: null, pickDate: L.localDate(), ready: { plan: false, sessions: false }, problem: '', sig: '', busy: false, msg: '', draft: '', pv: new Set() };
+const pending = new Map();
+const howOpen = new Set();
+
+const fmtDate = s => { const d = L.parseDate(s); return `${d.getMonth() + 1}月${d.getDate()}日 ${WD[d.getDay()]}`; };
+const fmtClock = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const pad2 = n => String(n).padStart(2, '0');
+const relDay = d => { const k = L.daysBetween(L.localDate(), d), w = WD[L.parseDate(d).getDay()]; return k === 1 ? `明天 ${w}` : k === 2 ? `后天 ${w}` : fmtDate(d); };
+const bodyKg = () => num(S.profile?.weightKg) || L.DEFAULT_KG;
+const dayById = id => S.plan?.days?.find(d => d.id === id) || null;
+const sess = id => S.sessions.find(x => x.id === id) || null;
+const curSess = () => sess(S.cur);
+const setStatus = t => { $('#sync').textContent = t; };
+const weekLabel = n => (n === 0 ? `预备周 · 第 1 周 ${fmtDate(S.plan.startDate).replace(/ .*/, '')}开始` : n > 8 ? '8 周已经练完' : `第 ${n} 周 · ${L.weekInfo(S.plan, n)?.title || ''}`);
+const draftKey = () => 'gym-draft-' + L.localDate();
+// The Monday the example plan starts on: today if today is Monday, otherwise the next Monday.
+const firstMonday = () => { const t = L.localDate(); for (let k = 0; k < 7; k++) { const d = L.shiftDate(t, k); if (L.parseDate(d).getDay() === 1) return d; } return t; };
+try { S.draft = localStorage.getItem(draftKey()) || ''; } catch {}
+
+// ---------- saving: one write at a time per document, coalesced ----------
+function saveDoc(key, obj) {
+  const p = pending.get(key) || { ver: 0, writing: false, timer: 0 };
+  p.obj = obj; p.ver++; obj.updatedAt = Date.now(); pending.set(key, p);
+  clearTimeout(p.timer); p.timer = setTimeout(() => flush(key), 600); setStatus('保存中…');
+}
+async function flush(key) {
+  const p = pending.get(key);
+  if (!p || p.writing) return;
+  const v = p.ver; p.writing = true;
+  try {
+    const body = JSON.parse(JSON.stringify(p.obj)); delete body.id;
+    await S.db.doc(key).set(body);
+  } catch (e) {
+    p.writing = false;
+    setStatus(e && e.code === 'quota_exceeded' ? '存储满了' : '没存上，4 秒后重试');
+    p.timer = setTimeout(() => flush(key), 4000); return;
+  }
+  p.writing = false;
+  if (p.ver !== v) { clearTimeout(p.timer); p.timer = setTimeout(() => flush(key), 300); return; }
+  pending.delete(key);
+  if (!pending.size) setStatus('已保存');
+}
+async function removeSess(id) {
+  const key = 'workouts/' + id, p = pending.get(key);
+  if (p) { clearTimeout(p.timer); pending.delete(key); }
+  try { await S.db.doc(key).delete(); setStatus('已保存'); } catch { setStatus('没删掉，刷新再试'); }
+}
+let undoT = 0, undoFn = null;
+function undo(msg, fn) {
+  const t = $('#toast'); t.querySelector('span').textContent = msg; t.hidden = false; undoFn = fn;
+  clearTimeout(undoT); undoT = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+}
+$('#toast button').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = null; $('#toast').hidden = true; });
+
+// ---------- videos: load and play only while on screen ----------
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+  const v = en.target;
+  if (en.isIntersecting) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { threshold: 0.35 }) : null;
+function wireVideos() {
+  if (io) io.disconnect();
+  view.querySelectorAll('video[data-src]').forEach(v => (io ? io.observe(v) : (v.src = v.dataset.src)));
+}
+function vVideo(e) {
+  const src = e.video?.src || '';
+  const cls = (e.video?.file || '').includes('photos') ? 'vid r32' : 'vid';
+  if (!src) return `<div class="vid none">示范视频还没放上来</div>`;
+  return `<div class="${cls}"><video data-src="${esc(src)}" muted loop playsinline preload="none" disableremoteplayback aria-label="${esc(e.name)} 示范"></video></div>`;
+}
+
+// ---------- views ----------
+function vWeekRow(cal, today) {
+  const n = cal.filter(c => c.kind === 'done').length;
+  return `<div class="wk" aria-label="这一周的打卡">${cal.map(c => {
+    const d = L.parseDate(c.date), lab = c.date === today ? '今天' : WD[d.getDay()].slice(1);
+    const mark = c.kind === 'done' ? '✓' : c.kind === 'rest' ? '休' : esc(c.ids[0] || '');
+    const small = c.kind === 'rest' ? '' : c.kind === 'missed' ? '没练' : esc(c.ids.map(id => dayById(id)?.short || id).join('+'));
+    return `<div class="wd ${c.kind}${c.date === today ? ' now' : ''}"><span>${lab}</span><i>${mark}</i><small>${small}</small></div>`;
+  }).join('')}</div><p class="wkc">本周已打卡 <b>${n}</b> / ${S.plan.profile?.perWeek || 4} 次</p>`;
+}
+function vCheckin(today, tp) {
+  const cal = L.weekCalendar(S.plan, S.sessions, today), nx = dayById(tp.next);
+  const nextLine = nx ? `<button class="nextc" data-act="tonext"><span class="k">下一节</span><b>${esc(relDay(tp.nextDate))} · ${esc(nx.id)} ${esc(nx.name)}</b><span class="go">看动作 ↓</span></button>` : '';
+  if (tp.checkedIn) {
+    const mine = S.sessions.filter(x => x.date === today).sort((a, b) => (a.checkedInAt || 0) - (b.checkedInAt || 0)), last = mine[mine.length - 1];
+    return `<section class="ci on"><div class="ci-mark">${CHECK}</div><div><div class="ci-k">今天已打卡${last.checkedInAt ? ' · ' + fmtClock(last.checkedInAt) : ''}</div><div class="ci-v">${esc(mine.map(x => x.dayId + ' ' + x.dayName).join('、'))}</div></div><button class="lnk ci-x" data-act="uncheck" data-id="${esc(last.id)}">撤销</button></section>${nextLine}${vWeekRow(cal, today)}`;
+  }
+  const day = dayById(tp.dayId);
+  if (tp.rest && L.programWeek(S.plan, today) === 0) {
+    return `<section class="ci due"><div class="ci-k">8 周计划 ${esc(fmtDate(S.plan.startDate))}开始</div><div class="ci-v">第一节：${esc(day.id)} ${esc(day.name)}</div>
+      <button class="big hot ci-btn" data-act="checkin" data-d="${esc(day.id)}">${CHECK}今天就练，打卡 ${esc(day.id)}</button>
+      <p class="foot">今天练了也会记下来，当作起点。从 ${esc(fmtDate(S.plan.startDate))}开始按周一 A、周二 B、周四 C、周五 D 练。</p></section>${vWeekRow(cal, today)}`;
+  }
+  if (tp.rest) {
+    const early = tp.doneEarly ? S.sessions.find(x => x.dayId === tp.doneEarly && x.date < today && x.date >= L.localDate(L.mondayOf(L.parseDate(today)))) : null;
+    return `<section class="ci"><div class="ci-k">今天休息${early ? `（${esc(early.dayId)} 已在 ${esc(fmtDate(early.date))}练过）` : ''}</div><div class="ci-v">下一节：${esc(relDay(tp.nextDate))} · ${esc(day.id)} ${esc(day.name)}</div>
+      <button class="big" data-act="checkin" data-d="${esc(day.id)}">今天也练：打卡 ${esc(day.id)} ${esc(day.name)}</button></section>${vWeekRow(cal, today)}`;
+  }
+  return `<section class="ci due"><div class="ci-k">今天练</div><div class="ci-v huge">${esc(day.id)} · ${esc(day.name)}</div>
+    <button class="big hot ci-btn" data-act="checkin" data-d="${esc(day.id)}">${CHECK}打卡</button>
+    <p class="foot">练完点打卡，页面会换到下一节。今天不练就不用点，过了今天自动换成明天那节。</p></section>${vWeekRow(cal, today)}`;
+}
+function vGoal(n) {
+  const w = L.weekInfo(S.plan, n);
+  if (n === 0) return `<button class="goal" data-act="tab" data-v="week"><span class="k">8 周计划</span><b>第 1 周 ${esc(fmtDate(S.plan.startDate))}开始：定基准</b><span>这之前可以先练着熟悉动作，记录也算数。</span></button>`;
+  if (!w) return '';
+  return `<button class="goal" data-act="tab" data-v="week"><span class="k">本周目标 · 第 ${n} 周</span><b>${esc(w.title)}</b><span>${esc(w.goal)}</span></button>`;
+}
+function vExList(day, n, s, o = {}) {
+  const wk = Math.max(1, Math.min(8, n || 1)), ld = L.dayLoad(day, wk), before = o.before || (s ? s.date : L.localDate());
+  return `<div class="sec"${o.id ? ` id="${o.id}"` : ''}>${o.kicker ? `<div class="kick">${esc(o.kicker)}</div>` : ''}<h3>${esc(day.id)} · ${esc(day.name)}：${day.ex.length} 个动作</h3>
+      <p class="meta">约 ${ld.min} 分钟 · 约 ${L.kcal(ld.metMin, bodyKg())} 千卡 · 每组离力竭留 1–2 个 · 组间休息 1.5–2 分钟</p>
+      ${day.warmup?.text ? `<p class="warm">先热身 ${esc(day.warmup.min)} 分钟：${esc(day.warmup.text)}</p>` : ''}</div>
+    ${day.ex.map((e, i) => {
+      const last = L.lastRecord(S.sessions, e.id, before), nt = L.nextTarget(e, last, wk);
+      const done = s?.summary ? s.summary.items.filter(it => it.planId === e.id).flatMap(it => it.sets) : [], t = L.tally(done), tgt = L.setsFor(e, wk);
+      return `<section class="ex"><div class="exh"><span class="no">${pad2(i + 1)}</span><h3>${esc(e.name)}</h3><span class="tgt">${L.setsFor(e, wk)} 组 × ${e.range[0]}–${e.range[1]}</span></div>
+        <p class="aim">${last ? `上次 ${esc(L.fmtSets(last.sets))}` : '还没有记录'} · <b>这次：${esc(nt.text)}</b></p>
+        ${s ? `<div class="got${done.length ? ' on' : ''}"><span class="k">做了 <b>${t.sets}</b>/ ${tgt} 组</span><span class="k">共 <b>${t.reps}${t.unknown ? '+' : ''}</b>次</span><small>${done.length ? esc(L.fmtSets(done)) : s.summary ? '这次没做' : '写完下面的描述、点“生成总结”后更新'}</small></div>` : ''}
+        ${vVideo(e)}
+        ${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}
+        <details class="how" data-how="${esc(e.id)}"${howOpen.has(e.id) ? ' open' : ''}><summary>怎么做（3 步）</summary><ol>${(e.how || []).map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>
+      </section>`;
+    }).join('')}
+    <p class="foot">${esc(S.plan.credits || '')}</p>`;
+}
+function vDesc(s, day) {
+  const text = s ? s.text || '' : S.draft;
+  const stale = s?.summary && (s.summaryOf || '') !== (s.text || '');
+  return `<section class="desc" id="desc"><h3>今天练了什么</h3>
+    <p class="tip">不用一个个勾。用你自己的话写${S.dict ? '，也可以点话筒说' : ''}：做了哪些动作、多重、每组几个、感觉怎样。写完点“生成总结”，会自动分部位、对照计划、算出下次的重量和次数。</p>
+    <textarea id="text" data-f="text" placeholder="例：平推 60kg 10 10 9 8；上斜推 20kg 12 12 11；夹胸 15kg 3组15个；下压 25kg 12 12 11；过头臂屈伸没做。最后跑步机 15 分钟。右肩有点紧。">${esc(text)}</textarea>
+    <p id="partial" hidden></p>
+    <div class="dbtn">${S.dict ? `<button class="ghost" data-act="mic">${S.listening ? '■ 停' : '🎤 说'}</button>` : ''}<button class="hot" data-act="summarize"${S.busy ? ' disabled' : ''}>${S.busy ? '正在总结…' : s?.summary ? '重新生成总结' : '生成总结'}</button></div>
+    ${!s ? `<p class="foot">还没打卡：点“生成总结”会同时给今天打卡（${esc(day.id)} ${esc(day.name)}）。</p>` : ''}
+    ${!S.sample ? '<p class="foot">这里用不了自动总结（要在 claude.ai 登录后打开）。描述会先存着。</p>' : ''}
+    ${S.msg ? `<p class="msg">${esc(S.msg)}</p>` : ''}
+    ${stale ? '<p class="foot">描述改过了，点“重新生成总结”更新下面的结果。</p>' : ''}
+  </section>${s?.summary ? vSummary(s) : ''}`;
+}
+const bar = (k, v, max, label) => `<div class="bar"><span>${esc(k)}</span><i><b style="width:${Math.round((v / max) * 100)}%"></b></i><span>${esc(label)}</span></div>`;
+function vSummary(s) {
+  const a = L.analyzeDay(S.plan, s, S.sessions), sm = s.summary;
+  const parts = L.PARTS.filter(p => p !== '有氧' && a.byPart[p]);
+  const max = Math.max(1, ...parts.map(p => a.byPart[p]));
+  const notes = sm.items.filter(i => i.note);
+  return `<section class="card sum"><div class="eyebrow">总结 · ${esc(fmtDate(s.date))} · ${esc(s.dayName)} · ${L.programWeek(S.plan, s.date) === 0 ? '预备周' : `第 ${L.programWeek(S.plan, s.date)} 周`}</div>
+    <p class="sum-t">${esc(sm.summary || '—')}</p>${sm.feel ? `<p class="tip">感觉：${esc(sm.feel)}</p>` : ''}
+    <h4>按部位分类</h4>
+    ${parts.length || a.cardioMin ? `<div class="bars">${parts.map(p => bar(p, a.byPart[p], max, `${a.byPart[p]} 组`)).join('')}${a.cardioMin ? bar('有氧', 1, 1, `${a.cardioMin} 分钟`) : ''}</div>` : '<p class="tip">没读出组数。</p>'}
+    <h4>对照今天的计划（${a.planned.filter(x => x.status === 'done').length}/${a.planned.length} 个做满）</h4>
+    <ul class="vs">${a.planned.map(x => `<li class="${x.status}"><span class="mk">${x.status === 'done' ? '✓' : x.status === 'partial' ? '½' : '✗'}</span><div><b>${esc(x.name)}</b><span class="pt">${x.sets.length}/${x.target} 组 · ${x.tally.reps}${x.tally.unknown ? '+' : ''} 次</span>${x.sets.length ? `<small>${esc(L.fmtSets(x.sets))} · ${esc(x.change.text)}</small>` : '<small>没做</small>'}</div></li>`).join('')}
+      ${a.extra.map(i => `<li class="extra"><span class="mk">+</span><div><b>${esc(i.name)}</b><span class="pt">${i.sets.length} 组 · ${i.tally.reps}${i.tally.unknown ? '+' : ''} 次 · ${esc(i.part)}</span><small>计划外${i.sets.length ? ' · ' + esc(L.fmtSets(i.sets)) : ''}</small></div></li>`).join('')}</ul>
+    ${notes.length ? `<h4>你提到的</h4><ul class="nx">${notes.map(i => `<li><b>${esc(i.name)}</b><span>${esc(i.note)}</span></li>`).join('')}</ul>` : ''}
+    <h4>下次这样练</h4><ul class="nx">${a.planned.filter(x => x.sets.length).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.next.text)}</span></li>`).join('') || '<li><span>做了的计划动作才有下次目标。</span></li>'}</ul>
+    <p class="foot">分部位、对照计划和下次目标都是按固定规则算的；总结那几句是 Claude 读你的描述写的。</p></section>`;
+}
+function vToday() {
+  if (!S.plan) { const m = firstMonday(); return `<div class="card"><h3>还没有训练计划</h3><p class="tip">可以先用示例计划：一周 4 次的部位分化（胸三头 / 背二头 / 腿 / 肩核心），8 周，第 1 周从 ${esc(fmtDate(m))}开始。也可以让 Claude 按你的情况改一份再写进来。</p><button class="big hot" data-act="useexample">用示例计划</button></div>`; }
+  const today = L.localDate(), tp = L.todayPlan(S.plan, S.sessions, today), n = L.programWeek(S.plan, today);
+  let s = curSess();
+  if (!s) { const mine = S.sessions.filter(x => x.date === today); s = mine[mine.length - 1] || null; }
+  const head = `<div class="eyebrow">${esc(fmtDate(today))} · ${esc(weekLabel(n))}</div>`;
+  if (s && s.date !== today) {
+    const day = dayById(s.dayId);
+    return `${head}<div class="banner"><span>正在看 ${esc(fmtDate(s.date))} 的记录（${esc(s.dayName)}）</span><button data-act="totoday">回到今天</button></div>
+      ${day ? vExList(day, L.programWeek(S.plan, s.date), s) + vDesc(s, day) : ''}`;
+  }
+  const nx = dayById(tp.next), nxN = L.programWeek(S.plan, tp.nextDate);
+  const nextList = nx ? vExList(nx, nxN, null, { before: tp.nextDate, id: 'next', kicker: `下一节 · ${relDay(tp.nextDate)}` }) : '';
+  let body;
+  if (tp.checkedIn) {
+    const day = dayById(s.dayId);
+    body = `${day ? vDesc(s, day) : ''}
+      ${day ? `<details class="todayex"${S.openToday ? ' open' : ''}><summary>今天 ${esc(day.id)} ${esc(day.name)} 的动作和视频</summary>${vExList(day, n, s)}</details>` : ''}
+      ${nextList}`;
+  } else if (!tp.rest) {
+    const day = dayById(tp.dayId);
+    body = `${vGoal(n)}${vExList(day, n, null)}${vDesc(null, day)}`;
+  } else {
+    const day = dayById(tp.dayId);
+    body = `${vGoal(n)}<p class="tip" style="margin-top:22px">${n === 0 ? '今天就练的话，照下面这节来：' : '下一节的动作先看看：'}</p>${vExList(day, L.programWeek(S.plan, tp.nextDate), null, { before: tp.nextDate })}${vDesc(null, day)}`;
+  }
+  const pick = S.pickDay || tp.dayId || tp.next;
+  return `${head}${vCheckin(today, tp)}${body}
+    <div class="acts" style="margin-top:22px"><button data-act="more">${S.more ? '收起' : '换一节 / 补记以前的'}</button></div>
+    ${S.more ? `<div class="card pick"><div class="chips">${S.plan.days.map(d => `<button class="chip${d.id === pick ? ' on' : ''}" data-act="pickday" data-d="${esc(d.id)}">${esc(d.id)} ${esc(d.short)}</button>`).join('')}</div>
+      <label>日期（补记以前的就改这里）<input type="date" id="pickdate" value="${esc(S.pickDate)}" max="${today}"></label>
+      <button class="big hot" data-act="checkin" data-d="${esc(pick)}" data-date="1">${S.pickDate === today ? '打卡这一节' : `补记 ${esc(fmtDate(S.pickDate))}`}</button></div>` : ''}`;
+}
+function vWeek() {
+  if (!S.plan) return vToday();
+  const ref = S.weekSel === 'last' ? L.addDays(new Date(), -7) : new Date();
+  const mon = L.localDate(L.mondayOf(ref)), sun = L.shiftDate(mon, 6), today = L.localDate();
+  const wp = L.weekProgress(S.plan, S.sessions, mon), n = wp.n;
+  const title = wp.week ? `第 ${n} 周 · ${wp.week.title}` : n === 0 ? '预备周' : '8 周已经练完';
+  const wkN = Math.max(1, Math.min(8, n || 1));
+  const planned = {};
+  for (const e of L.allExercises(S.plan)) planned[e.part] = (planned[e.part] || 0) + L.setsFor(e, wkN);
+  const parts = L.PARTS.filter(p => planned[p] || wp.byPart[p]);
+  const max = Math.max(1, ...parts.map(p => Math.max(planned[p] || 0, wp.byPart[p] || 0)));
+  const list = wp.sessions.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+  const md = L.parseDate(mon), sd = L.parseDate(sun);
+  return `<div class="eyebrow">${md.getMonth() + 1}月${md.getDate()}日 – ${sd.getMonth() + 1}月${sd.getDate()}日</div><h2>${esc(title)}</h2>
+    <div class="seg"><button data-act="week" data-w="this" class="${S.weekSel === 'this' ? 'on' : ''}">本周</button><button data-act="week" data-w="last" class="${S.weekSel === 'last' ? 'on' : ''}">上周</button></div>
+    <section class="card"><div class="eyebrow">本周目标</div>
+      ${wp.week ? `<h3 style="margin-top:4px">${esc(wp.week.title)}</h3><p class="tip">${esc(wp.week.goal)}</p>
+        <div class="big-n" style="margin-top:14px">${wp.hit}<small> / ${wp.total}</small></div><p class="meta">${esc(wp.label)}</p><div class="prog"><b style="width:${Math.round((wp.hit / Math.max(1, wp.total)) * 100)}%"></b></div>`
+        : n === 0 ? `<h3 style="margin-top:4px">8 周计划 ${esc(fmtDate(S.plan.startDate))}开始</h3><p class="tip">第 1 周的目标是定基准。这之前练的记录也会存下来，当作起点。</p>`
+        : '<h3 style="margin-top:4px">8 周练完了</h3><p class="tip">量体重、腰围、上臂围、胸围，拍同样角度的照片，和第 1 周比，再让 Claude 出下一个 8 周。</p>'}
+      <p class="meta" style="margin-top:12px">打卡 <b>${wp.checkins}</b> / ${wp.perWeek} 次</p></section>
+    <section class="card"><h3>打卡</h3>${vWeekRow(L.weekCalendar(S.plan, S.sessions, S.weekSel === 'this' ? today : sun), S.weekSel === 'this' ? today : '')}</section>
+    <section class="card"><h3>各部位组数</h3><p class="tip">左边是做了的，右边是这周计划的组数。</p><div class="bars">${parts.map(p => bar(p, wp.byPart[p] || 0, max, `${wp.byPart[p] || 0} / ${planned[p] || 0}`)).join('')}</div></section>
+    ${vWeekEx(mon)}
+    <section class="card"><h3>这周每天</h3>${list.length ? `<ul class="days">${list.map(x => `<li><div class="h"><b>${esc(fmtDate(x.date))} · ${esc(x.dayName)}</b><button data-act="open" data-id="${esc(x.id)}">打开</button></div><p class="tip">${esc(x.summary?.summary || (x.text ? '写了描述，还没生成总结' : '打了卡，还没写练了什么'))}</p></li>`).join('')}</ul>` : '<p class="tip">这周还没有打卡。</p>'}</section>
+    <section class="card"><h3>8 周</h3><div class="w8">${(S.plan.weeks || []).map(w => `<div class="${w.n === n ? 'now' : w.n < n ? 'past' : ''}"><b>${w.n}</b>${esc(w.title)}</div>`).join('')}</div></section>`;
+}
+function vWeekEx(mon) {
+  const { rows, extra } = L.weekByExercise(S.plan, S.sessions, mon);
+  const line = r => `<li class="${r.sets >= r.target ? 'full' : r.sets ? '' : 'zero'}"><b>${esc(r.name)}</b><span class="v">${r.sets}/${r.target} 组 · ${r.reps}${r.unknown ? '+' : ''} 次</span>${r.sets ? `<small>${esc(L.fmtSets(r.setsList))}</small>` : ''}</li>`;
+  return `<section class="card"><h3>每个动作做了多少</h3><p class="tip">做了的组数 / 这周计划的组数，次数是所有组加起来。按生成过总结的记录算。</p>
+    ${S.plan.days.map(d => `<h4>${esc(d.id)} · ${esc(d.name)}</h4><ul class="exw">${rows.filter(r => r.dayId === d.id).map(line).join('')}</ul>`).join('')}
+    ${extra.length ? `<h4>计划外</h4><ul class="exw">${extra.map(r => `<li><b>${esc(r.name)}</b><span class="v">${r.sets} 组 · ${r.reps}${r.unknown ? '+' : ''} 次</span><small>${esc(r.part)} · ${esc(L.fmtSets(r.setsList))}</small></li>`).join('')}</ul>` : ''}</section>`;
+}
+function vPlan() {
+  const p = S.plan;
+  if (!p) return '<div class="card"><h3>计划还没导入</h3></div>';
+  const n = L.programWeek(p, L.localDate());
+  return `<div class="planh"><div><div class="eyebrow">${esc(p.goal)} · ${esc(p.split)}</div><h2>训练计划 v${esc(p.version)}</h2></div>
+      ${p.status === 'confirmed' ? '<span class="badge">已确认</span>' : '<button class="hot" data-act="confirmplan">确认这版</button>'}</div>
+    <p class="tip">${esc([p.profile?.level, `一周 ${p.profile?.perWeek} 次`, `每次约 ${p.profile?.minutes} 分钟`, `伤病：${p.profile?.injuries}`].filter(Boolean).join(' · '))}</p>
+    <section class="card"><h3>怎么加重</h3><p class="tip">${esc(p.how)}</p></section>
+    <section class="card"><h3>8 周目标（${esc(fmtDate(p.startDate))}开始）</h3><ul class="days">${(p.weeks || []).map(w => `<li><div class="h"><b>第 ${w.n} 周 · ${esc(w.title)}</b>${w.n === n ? '<span class="badge">本周</span>' : ''}</div><p class="tip">${esc(w.goal)}</p></li>`).join('')}</ul></section>
+    ${p.days.map(d => { const ld = L.dayLoad(d, Math.max(1, Math.min(8, n || 1))); return `<section class="card"><h3>${esc(d.id)} · ${esc(d.name)}</h3><p class="tip">${esc(d.when)} · 约 ${ld.min} 分钟 · 约 ${L.kcal(ld.metMin, bodyKg())} 千卡</p>
+      <ul class="plist">${d.ex.map(e => `<li><div class="h"><b>${esc(e.name)}</b><span class="pt">${e.sets} 组 × ${e.range[0]}–${e.range[1]}</span></div><button class="pv" data-act="pv" data-id="${esc(e.id)}">${S.pv.has(e.id) ? '收起示范' : '▶ 示范'}</button>${S.pv.has(e.id) ? vVideo(e) : ''}</li>`).join('')}</ul></section>`; }).join('')}
+    <section class="card"><h3>你的体重</h3><p class="tip">只用来估热量：MET × 体重 × 时间，误差 ±25% 左右。</p>
+      <label class="wt"><input id="weight" inputmode="decimal" value="${esc(S.profile?.weightKg ?? '')}" placeholder="${L.DEFAULT_KG}" aria-label="体重 kg"> kg</label></section>
+    <p class="foot">${esc(p.credits || '')}</p>
+    ${(p.log || []).length ? `<section class="card"><h3>改动记录</h3><ul class="log">${p.log.slice().reverse().map(x => `<li><span>${esc(x.date)}</span>${esc(x.text)}</li>`).join('')}</ul></section>` : ''}`;
+}
+
+const modelSig = () => JSON.stringify([S.view, S.cur, S.more, S.pickDay, S.pickDate, S.weekSel, S.problem, S.ready, S.plan, S.sessions.map(x => [x.id, x.checkedInAt, x.summary, x.summaryOf === x.text]), S.profile, S.busy, S.msg, [...S.pv], !!S.sample, !!S.dict]);
+function render() {
+  const a = document.activeElement, keep = a && a.id === 'text' ? [a.selectionStart, a.selectionEnd] : null;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  view.innerHTML = S.problem ? `<div class="card"><h3>${S.demoLink ? '这个页面要放在 Claude 里用' : '打不开数据'}</h3><p class="tip">${esc(S.problem)}</p>${S.demoLink ? '<a class="big hot" href="demo.html">打开演示版</a>' : ''}</div>`
+    : !(S.ready.plan && S.ready.sessions) ? '<p class="empty">正在读取训练记录…</p>'
+    : S.view === 'week' ? vWeek() : S.view === 'plan' ? vPlan() : vToday();
+  if (keep) { const t = $('#text'); if (t) { t.focus({ preventScroll: true }); try { t.setSelectionRange(keep[0], keep[1]); } catch {} } }
+  wireVideos();
+  S.sig = modelSig();
+}
+const soft = () => { if (modelSig() !== S.sig) render(); };
+
+// ---------- actions ----------
+function checkIn(dayId, date, text) {
+  const day = dayById(dayId);
+  if (!day) return null;
+  const id = `${date}_${dayId}`;
+  if (sess(id)) { S.cur = id; return sess(id); }
+  const s = { id, date, week: L.isoWeek(L.parseDate(date)), dayId, dayName: day.name, checkedInAt: Date.now(), text: text || '' };
+  if (date !== L.localDate()) s.backfilled = true;
+  S.sessions = [s, ...S.sessions]; S.cur = id; saveDoc('workouts/' + id, s);
+  if (date === L.localDate()) { S.draft = ''; try { localStorage.removeItem(draftKey()); } catch {} }
+  return s;
+}
+function setText(v) {
+  const s = curSess() || (S.view === 'today' ? S.sessions.find(x => x.date === L.localDate()) : null);
+  if (s) { s.text = v; saveDoc('workouts/' + s.id, s); }
+  else { S.draft = v; try { localStorage.setItem(draftKey(), v); } catch {} }
+}
+async function askClaude(prompt) {
+  const opts = { modelTier: 'default' };
+  try { return await S.sample.json(prompt, opts); }
+  catch (e) {
+    if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) throw e;
+    const r = await S.sample(prompt, opts);
+    return JSON.parse(((r && r.text) || '').match(/\{[\s\S]*\}/)?.[0] || '{}');
+  }
+}
+async function summarize() {
+  if (S.busy) return;
+  const text = ($('#text')?.value || '').trim();
+  if (!text) { S.msg = '先写几句今天练了什么。'; render(); return; }
+  if (!S.sample) { S.msg = '这里用不了自动总结，请在 claude.ai 登录后打开这个页面。'; render(); return; }
+  const today = L.localDate(), tp = L.todayPlan(S.plan, S.sessions, today);
+  let s = curSess() || S.sessions.filter(x => x.date === today).at(-1) || checkIn(tp.dayId || tp.next, today, text);
+  s.text = text; saveDoc('workouts/' + s.id, s);
+  const prompt = L.summaryPrompt(S.plan, dayById(s.dayId), text);
+  S.busy = true; S.msg = ''; render();
+  try {
+    const sm = L.cleanSummary(await askClaude(prompt), S.plan);
+    const s2 = sess(s.id) || s;
+    s2.summary = sm; s2.summaryOf = text; s2.summaryAt = Date.now();
+    saveDoc('workouts/' + s2.id, s2);
+    if (!sm.items.length && !sm.cardio.length) S.msg = '没读出具体动作。写上动作名、重量、每组几个，再点一次。';
+  } catch (e) {
+    S.msg = e?.code === 'not_granted' ? '没有允许这个页面调用 Claude，所以生成不了总结。' : e?.code === 'rate_limited' ? '点得太频繁了，过一会儿再试。' : '总结没生成出来，再点一次试试。';
+  } finally {
+    S.busy = false; render();
+    if (!S.msg) document.querySelector('.sum')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+view.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  switch (act) {
+    case 'checkin': {
+      const date = b.dataset.date ? S.pickDate : L.localDate();
+      const text = date === L.localDate() ? S.draft : '';
+      checkIn(b.dataset.d, date, text); S.more = false; S.pickDay = null; S.pickDate = L.localDate(); render(); window.scrollTo({ top: 0 }); break;
+    }
+    case 'uncheck': {
+      const gone = sess(b.dataset.id); if (!gone) break;
+      S.sessions = S.sessions.filter(x => x.id !== gone.id); if (S.cur === gone.id) S.cur = null; removeSess(gone.id);
+      if (gone.date === L.localDate() && gone.text) { S.draft = gone.text; try { localStorage.setItem(draftKey(), gone.text); } catch {} }
+      render();
+      undo('取消了今天的打卡', () => { S.sessions = [gone, ...S.sessions]; S.cur = gone.id; S.draft = ''; try { localStorage.removeItem(draftKey()); } catch {} saveDoc('workouts/' + gone.id, gone); render(); }); break;
+    }
+    case 'summarize': summarize(); break;
+    case 'tonext': document.getElementById('next')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+    case 'mic': {
+      const d = S.dict; if (!d) break;
+      if (S.listening) { d.stop().catch(() => {}); break; }
+      d.start().catch(e => { S.listening = false; S.msg = e?.code === 'not_granted' ? '没有允许用麦克风，可以直接打字。' : '话筒没打开，再点一次。'; render(); });
+      break;
+    }
+    case 'more': S.more = !S.more; if (!S.more) { S.pickDay = null; S.pickDate = L.localDate(); } render(); break;
+    case 'pickday': S.pickDay = b.dataset.d; render(); break;
+    case 'open': S.cur = b.dataset.id; location.hash = 'today'; if (S.view === 'today') render(); break;
+    case 'totoday': S.cur = null; S.msg = ''; render(); window.scrollTo({ top: 0 }); break;
+    case 'tab': location.hash = b.dataset.v; break;
+    case 'week': S.weekSel = b.dataset.w; render(); break;
+    case 'pv': S.pv.has(b.dataset.id) ? S.pv.delete(b.dataset.id) : S.pv.add(b.dataset.id); render(); break;
+    case 'useexample':
+      fetch('plan.example.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(p => {
+        p.startDate = firstMonday(); p.status = 'draft';
+        p.log = [...(p.log || []), { date: L.localDate(), text: `用示例计划开始，第 1 周从 ${p.startDate} 开始` }];
+        S.plan = p; saveDoc('plan/current', p); render();
+      }).catch(() => setStatus('没找到 plan.example.json')); break;
+    case 'confirmplan': S.plan.status = 'confirmed'; S.plan.log = [...(S.plan.log || []), { date: L.localDate(), text: `确认计划 v${S.plan.version}` }]; saveDoc('plan/current', S.plan); render(); break;
+  }
+});
+view.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.id === 'pickdate') { S.pickDate = el.value || L.localDate(); return; }
+  if (el.dataset.f === 'text') { setText(el.value); S.sig = modelSig(); }
+});
+view.addEventListener('change', ev => {
+  if (ev.target.id === 'pickdate') render();
+  if (ev.target.id === 'weight') {
+    const v = num(ev.target.value.trim());
+    if (v != null && (v < 30 || v > 250)) { setStatus('体重填 30–250 之间'); return; }
+    S.profile = { ...(S.profile || {}), weightKg: v, weightAt: L.localDate() };
+    saveDoc('profile/me', S.profile); render();
+  }
+});
+view.addEventListener('toggle', ev => {
+  if (ev.target.classList && ev.target.classList.contains('todayex')) { S.openToday = ev.target.open; if (ev.target.open) wireVideos(); return; }
+  const id = ev.target.dataset && ev.target.dataset.how;
+  if (id) ev.target.open ? howOpen.add(id) : howOpen.delete(id);
+}, true);
+document.querySelector('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
+function go() {
+  const v = location.hash.slice(1);
+  S.view = ['today', 'week', 'plan'].includes(v) ? v : 'today';
+  render(); window.scrollTo({ top: 0 });
+}
+addEventListener('hashchange', go);
+
+// ---------- data ----------
+function wireDictation(d) {
+  d.onPartial(({ text }) => { const p = $('#partial'); if (p) { p.hidden = !text; p.textContent = text || ''; } });
+  d.onFinal(({ text }) => {
+    const t = $('#text'); if (!text) return;
+    const old = t ? t.value : (curSess()?.text || S.draft || '');
+    const v = old && !/[\s，。,.;；]$/.test(old) ? `${old}，${text}` : old + text;
+    if (t) t.value = v;
+    setText(v);
+    const p = $('#partial'); if (p) { p.hidden = true; p.textContent = ''; }
+  });
+  d.onState(({ state }) => {
+    S.listening = state === 'listening';
+    const b = view.querySelector('[data-act="mic"]'); if (b) b.textContent = S.listening ? '■ 停' : '🎤 说';
+  });
+}
+async function boot() {
+  const use = n => (window.claude ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+  const [db, sample, dict] = await Promise.all([use('db'), use('sample'), use('dictation')]);
+  if (!db && !window.claude) { S.demoLink = true; S.problem = '这是训练台本身，要作为 Claude artifact 打开才能保存记录。想先看看效果，可以打开演示版：记录只在你这个浏览器标签页里，刷新就清空。'; setStatus('未连接'); render(); return; }
+  if (!db) { S.problem = '这个页面要在 claude.ai 登录后打开，训练记录才能保存和同步。'; setStatus('未连接'); render(); return; }
+  S.db = db; S.sample = sample; S.dict = dict;
+  if (dict) wireDictation(dict);
+  const slow = setTimeout(() => { if (!(S.ready.plan && S.ready.sessions)) setStatus('网络慢，还在连…'); }, 10000);
+  const fail = e => { clearTimeout(slow); setStatus(e && e.code === 'revoked' ? '没有权限了' : '连接断了，刷新再试'); };
+  const ready = () => { if (S.ready.plan && S.ready.sessions) { clearTimeout(slow); if (!pending.size) setStatus('已同步'); } };
+  db.doc('plan/current').onSnapshot(snap => {
+    const p = pending.get('plan/current');
+    S.plan = p ? p.obj : snap.exists ? structuredClone(snap.data()) : null;
+    S.ready.plan = true; ready(); soft();
+  }, fail);
+  db.collection('workouts').orderBy('date', 'desc').limit(200).onSnapshot(snap => {
+    const list = snap.docs.map(d => ({ ...structuredClone(d.data()), id: d.id }));
+    for (const [k, p] of pending) {
+      if (!k.startsWith('workouts/')) continue;
+      const at = list.findIndex(x => x.id === p.obj.id);
+      if (at >= 0) list[at] = p.obj; else list.push(p.obj);
+    }
+    S.sessions = list; S.ready.sessions = true;
+    ready(); soft();
+  }, fail);
+  db.doc('profile/me').onSnapshot(snap => {
+    const p = pending.get('profile/me');
+    S.profile = p ? p.obj : snap.exists ? structuredClone(snap.data()) : null;
+    soft();
+  }, () => {});
+}
+// A new day: the page moves on by itself (no tap needed), also when the phone wakes the page up.
+let shownDay = L.localDate();
+function dayTick() {
+  const d = L.localDate();
+  if (d === shownDay) return;
+  shownDay = d; S.cur = null; S.more = false; S.pickDay = null; S.pickDate = d; S.msg = ''; S.openToday = false;
+  try { S.draft = localStorage.getItem(draftKey()) || ''; } catch { S.draft = ''; }
+  render();
+}
+setInterval(dayTick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dayTick(); });
+addEventListener('focus', dayTick);
+go();
+boot();
+}
+</script>
+</body>
+</html>

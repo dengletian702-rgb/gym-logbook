@@ -31,6 +31,7 @@ h4{margin:18px 0 6px;font-size:15px;color:var(--mute);font-weight:600}
 .hot{background:var(--hot);color:#fff;border-radius:14px;padding:0 20px;min-height:52px;font-weight:700;font-size:17px}
 .big{width:100%;min-height:56px;border-radius:18px;font-size:18px;font-weight:600;margin-top:14px;background:var(--field)}
 .big.hot{background:var(--hot);color:#fff}
+a.big{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 .lnk{color:var(--mute);min-height:44px;padding:0 4px}
 .ghost{border:1px solid var(--line);border-radius:14px;padding:0 16px;min-height:52px;font-size:16px;flex:none;background:var(--card)}
 .empty{color:var(--mute);padding:24px 4px}
@@ -414,7 +415,7 @@ const modelSig = () => JSON.stringify([S.view, S.cur, S.more, S.pickDay, S.pickD
 function render() {
   const a = document.activeElement, keep = a && a.id === 'text' ? [a.selectionStart, a.selectionEnd] : null;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
-  view.innerHTML = S.problem ? `<div class="card"><h3>打不开数据</h3><p class="tip">${esc(S.problem)}</p></div>`
+  view.innerHTML = S.problem ? `<div class="card"><h3>${S.demoLink ? '这个页面要放在 Claude 里用' : '打不开数据'}</h3><p class="tip">${esc(S.problem)}</p>${S.demoLink ? '<a class="big hot" href="demo.html">打开演示版</a>' : ''}</div>`
     : !(S.ready.plan && S.ready.sessions) ? '<p class="empty">正在读取训练记录…</p>'
     : S.view === 'week' ? vWeek() : S.view === 'plan' ? vPlan() : vToday();
   if (keep) { const t = $('#text'); if (t) { t.focus({ preventScroll: true }); try { t.setSelectionRange(keep[0], keep[1]); } catch {} } }
@@ -559,6 +560,7 @@ function wireDictation(d) {
 async function boot() {
   const use = n => (window.claude ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
   const [db, sample, dict] = await Promise.all([use('db'), use('sample'), use('dictation')]);
+  if (!db && !window.claude) { S.demoLink = true; S.problem = '这是训练台本身，要作为 Claude artifact 打开才能保存记录。想先看看效果，可以打开演示版：记录只在你这个浏览器标签页里，刷新就清空。'; setStatus('未连接'); render(); return; }
   if (!db) { S.problem = '这个页面要在 claude.ai 登录后打开，训练记录才能保存和同步。'; setStatus('未连接'); render(); return; }
   S.db = db; S.sample = sample; S.dict = dict;
   if (dict) wireDictation(dict);
